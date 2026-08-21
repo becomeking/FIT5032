@@ -1,2 +1,6 @@
-# FIT5032-MGWI
-Melbourne Green World Initiative web application for FIT5032
+# FIT5032
+## eFolio
+Weekly FIT5032 eFolio tasks.
+
+## Assignment
+Melbourne Green World Initiative (MGWI) assignment project.
