@@ -1,10 +1,18 @@
-import './assets/main.css'
-
+//import './assets/main.css'
 import { createApp } from 'vue'
 import App from './App.vue'
+
 import 'bootstrap/dist/css/bootstrap.min.css'
-//import './style.css'
-//import bootstrap.css
 
+import PrimeVue from 'primevue/config'
+import Aura from '@primeuix/themes/aura'
 
-createApp(App).mount('#app')
+const app = createApp(App)
+
+app.use(PrimeVue, {
+  theme: {
+    preset: Aura
+  }
+})
+
+app.mount('#app')
