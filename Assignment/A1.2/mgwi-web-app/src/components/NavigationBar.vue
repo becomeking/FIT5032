@@ -62,4 +62,35 @@ nav {
 .nav-link:hover {
   text-decoration: underline;
 }
+
+/* Tablet and smaller screens */
+@media (max-width: 768px) {
+  .navbar-container {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  nav {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .logo {
+    font-size: 22px;
+  }
+
+  nav {
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-size: 15px;
+  }
+}
 </style>

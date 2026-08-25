@@ -76,6 +76,28 @@ const events = [
   gap: 24px;
 }
 
+/* Tablet */
+@media (max-width: 992px) {
+  .event-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .events-section {
+    padding: 30px 16px;
+  }
+
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .events-section h2 {
+    font-size: 24px;
+  }
+}
+
 .event-card {
   border: 1px solid #ccc;
   padding: 24px;

@@ -77,4 +77,56 @@ const description =
 .about-section p {
   line-height: 1.6;
 }
+
+/* Tablet */
+@media (max-width: 768px) {
+  .home-page {
+    padding: 30px 20px;
+  }
+
+  .hero {
+    padding: 45px 15px;
+  }
+
+  .hero h2 {
+    font-size: 30px;
+  }
+
+  .hero p {
+    font-size: 17px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .home-page {
+    padding: 20px 16px;
+  }
+
+  .hero {
+    padding: 35px 10px;
+  }
+
+  .hero h2 {
+    font-size: 26px;
+  }
+
+  .hero p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .event-button {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .about-section {
+    padding: 30px 10px;
+  }
+
+  .about-section h2 {
+    font-size: 24px;
+  }
+}
 </style>
