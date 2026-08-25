@@ -16,4 +16,15 @@
 .site-footer p {
   margin: 6px 0;
 }
+@media (max-width: 576px) {
+  .site-footer {
+    margin-top: 30px;
+    padding: 24px 16px;
+  }
+
+  .site-footer p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
 </style>

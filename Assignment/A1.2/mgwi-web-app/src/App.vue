@@ -11,3 +11,16 @@ import SiteFooter from './components/SiteFooter.vue'
   <EventList />
   <SiteFooter />
 </template>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+}
+</style>
