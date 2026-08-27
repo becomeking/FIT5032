@@ -1,27 +1,7 @@
 <script setup>
-const events = [
-  {
-    id: 1,
-    title: 'Community Tree Planting Day',
-    category: 'Tree Planting',
-    date: '24 August 2026',
-    location: 'Clayton'
-  },
-  {
-    id: 2,
-    title: 'Urban Greening Workshop',
-    category: 'Urban Greening',
-    date: '30 August 2026',
-    location: 'Docklands'
-  },
-  {
-    id: 3,
-    title: 'Biodiversity Restoration Event',
-    category: 'Biodiversity',
-    date: '5 September 2026',
-    location: 'Richmond'
-  }
-]
+
+    import events from '../data/events.js'
+
 </script>
 
 <template>
@@ -42,8 +22,9 @@ const events = [
 
         <p><strong>Category:</strong> {{ event.category }}</p>
         <p><strong>Date:</strong> {{ event.date }}</p>
+        <p><strong>Time:</strong> {{ event.time }}</p>
         <p><strong>Location:</strong> {{ event.location }}</p>
-
+        <p><strong>Available Places:</strong> {{ event.availablePlaces }}</p>
         <button type="button">
           View Details
         </button>
@@ -101,6 +82,9 @@ const events = [
 .event-card {
   border: 1px solid #ccc;
   padding: 24px;
+
+  display:flex;
+  flex-direction: column;
 }
 
 .event-card h3 {
@@ -112,11 +96,12 @@ const events = [
 }
 
 .event-card button {
-  margin-top: 10px;
+  margin-top: auto;
   padding: 10px 16px;
   background-color: white;
   border: 1px solid #333;
   cursor: pointer;
+  align-self: flex-start;
 }
 
 .event-card button:hover {
