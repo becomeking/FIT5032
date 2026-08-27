@@ -1,7 +1,57 @@
 <script setup>
+import { ref, computed } from 'vue'
+import events from '../data/events.js'
+import RegistrationForm from './RegistrationForm.vue'
 
-    import events from '../data/events.js'
+const searchTerm = ref('')
+const selectedCategory = ref('All')
+const selectedDate = ref('All')
 
+const selectedEvent = ref(null)
+const showRegistration = ref(false)
+
+const categories = computed(() => {
+  return ['All', ...new Set(events.map(event => event.category))]
+})
+
+const dates = computed(() => {
+  return ['All', ...new Set(events.map(event => event.date))]
+})
+
+const filteredEvents = computed(() => {
+  const search = searchTerm.value.trim().toLowerCase()
+
+  return events.filter(event => {
+    const matchesSearch =
+      !search ||
+      event.title.toLowerCase().includes(search) ||
+      event.location.toLowerCase().includes(search)
+
+    const matchesCategory =
+      selectedCategory.value === 'All' ||
+      event.category === selectedCategory.value
+
+    const matchesDate =
+      selectedDate.value === 'All' ||
+      event.date === selectedDate.value
+
+    return matchesSearch && matchesCategory && matchesDate
+  })
+})
+
+const viewDetails = (event) => {
+  selectedEvent.value = event
+  showRegistration.value = false
+}
+
+const closeDetails = () => {
+  selectedEvent.value = null
+  showRegistration.value = false
+}
+
+const openRegistration = () => {
+  showRegistration.value = true
+}
 </script>
 
 <template>
@@ -12,9 +62,40 @@
       Discover local urban greening, tree-planting and biodiversity activities.
     </p>
 
-    <div class="event-grid">
+    <div class="event-filters">
+      <input
+        v-model="searchTerm"
+        type="search"
+        placeholder="Search events..."
+      />
+
+      <select v-model="selectedCategory">
+        <option
+          v-for="category in categories"
+          :key="category"
+          :value="category"
+        >
+          {{ category }}
+        </option>
+      </select>
+
+      <select v-model="selectedDate">
+        <option
+          v-for="date in dates"
+          :key="date"
+          :value="date"
+        >
+          {{ date }}
+        </option>
+      </select>
+    </div>
+
+    <div
+      v-if="filteredEvents.length > 0"
+      class="event-grid"
+    >
       <article
-        v-for="event in events"
+        v-for="event in filteredEvents"
         :key="event.id"
         class="event-card"
       >
@@ -25,11 +106,101 @@
         <p><strong>Time:</strong> {{ event.time }}</p>
         <p><strong>Location:</strong> {{ event.location }}</p>
         <p><strong>Available Places:</strong> {{ event.availablePlaces }}</p>
-        <button type="button">
+
+        <button
+          type="button"
+          @click="viewDetails(event)"
+        >
           View Details
         </button>
       </article>
     </div>
+
+    <p
+      v-else
+      class="no-results"
+    >
+      No events found.
+    </p>
+
+    <section
+      v-if="selectedEvent"
+      class="event-details"
+    >
+      <div class="details-header">
+        <h2>{{ selectedEvent.title }}</h2>
+
+        <button
+          type="button"
+          class="close-button"
+          @click="closeDetails"
+        >
+          Close
+        </button>
+      </div>
+
+      <p>
+        <strong>Category:</strong>
+        {{ selectedEvent.category }}
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        {{ selectedEvent.date }}
+      </p>
+
+      <p>
+        <strong>Time:</strong>
+        {{ selectedEvent.time }}
+      </p>
+
+      <p>
+        <strong>Location:</strong>
+        {{ selectedEvent.location }}
+      </p>
+
+      <p>
+        <strong>Available Places:</strong>
+        {{ selectedEvent.availablePlaces }}
+      </p>
+
+      <h3>About This Event</h3>
+
+      <p>
+        {{ selectedEvent.description }}
+      </p>
+
+      <h3>What to Bring</h3>
+
+      <ul>
+        <li
+          v-for="item in selectedEvent.whatToBring"
+          :key="item"
+        >
+          {{ item }}
+        </li>
+      </ul>
+
+      <button
+        type="button"
+        class="register-button"
+        @click="openRegistration"
+      >
+        Register for Event
+      </button>
+
+      <div
+        v-if="showRegistration"
+        class="registration-wrapper"
+      >
+        <p class="registration-event">
+          Registration for:
+          <strong>{{ selectedEvent.title }}</strong>
+        </p>
+
+        <RegistrationForm />
+      </div>
+    </section>
   </section>
 </template>
 
@@ -106,5 +277,75 @@
 
 .event-card button:hover {
   background-color: #f2f2f2;
+}
+
+.event-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.event-filters input,
+.event-filters select {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+}
+
+.no-results {
+  text-align: center;
+  padding: 30px;
+}
+
+.event-details {
+  margin-top: 40px;
+  padding: 30px;
+  border: 1px solid #ccc;
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.details-header h2 {
+  margin-top: 0;
+}
+
+.close-button {
+  padding: 8px 14px;
+  background-color: white;
+  border: 1px solid #333;
+  cursor: pointer;
+}
+
+.register-button {
+  margin-top: 20px;
+  padding: 10px 18px;
+  background-color: white;
+  border: 1px solid #333;
+  cursor: pointer;
+}
+
+.registration-wrapper {
+  margin-top: 30px;
+}
+
+.registration-event {
+  text-align: center;
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  .event-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .details-header {
+    flex-direction: column;
+  }
 }
 </style>
