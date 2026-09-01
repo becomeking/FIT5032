@@ -8,14 +8,8 @@
           <div class="row mb-3">
             <div class="col-sm-6">
               <label for="username" class="form-label">Username</label>
-              <input
-                type="text"
-                class="form-control"
-                id="username"
-                @blur="() => validateName(true)"
-                @input="() => validateName(false)"
-                v-model="formData.username"
-              />
+              <input type="text" class="form-control" id="username" @blur="() => validateName(true)"
+                @input="() => validateName(false)" v-model="formData.username" />
 
               <div v-if="errors.username" class="text-danger">
                 {{ errors.username }}
@@ -25,32 +19,35 @@
             <div class="col-sm-6">
               <label for="password" class="form-label">Password</label>
 
-              <input
-                  type="password"
-                  class="form-control"
-                  id="password"
-                  @blur="() => validatePassword(true)"
-                  @input="() => validatePassword(false)"
-                  v-model="formData.password"
-            />
+              <input type="password" class="form-control" id="password" @blur="() => validatePassword(true)"
+                @input="() => validatePassword(false)" v-model="formData.password" />
 
-            <div v-if="errors.password" class="text-danger">
-              {{ errors.password }}
+              <div v-if="errors.password" class="text-danger">
+                {{ errors.password }}
+              </div>
             </div>
           </div>
+          <div class="row mb-3">
+            <div class="col-sm-6">
+              <label for="confirm-password" class="form-label">
+                Confirm password
+              </label>
+
+              <input type="password" class="form-control" id="confirm-password" v-model="formData.confirmPassword"
+                @blur="() => validateConfirmPassword(true)" />
+
+              <div v-if="errors.confirmPassword" class="text-danger">
+                {{ errors.confirmPassword }}
+              </div>
+            </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-sm-6">
               <div class="form-check">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  id="isAustralian"
-                  v-model="formData.isAustralian"
-                  @change="() => validateResident(true)"
-                />
-                
+                <input type="checkbox" class="form-check-input" id="isAustralian" v-model="formData.isAustralian"
+                  @change="() => validateResident(true)" />
+
                 <label class="form-check-label" for="isAustralian">
                   Australian Resident?
                 </label>
@@ -60,16 +57,11 @@
               </div>
             </div>
 
-           <div class="col-sm-6">
+            <div class="col-sm-6">
               <label for="gender" class="form-label">Gender</label>
 
-              <select
-                class="form-select"
-                id="gender"
-                @blur="() => validateGender(true)"
-                @change="() => validateGender(false)"
-                v-model="formData.gender"
-              >
+              <select class="form-select" id="gender" @blur="() => validateGender(true)"
+                @change="() => validateGender(false)" v-model="formData.gender">
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="other">Other</option>
@@ -79,17 +71,11 @@
                 {{ errors.gender }}
               </div>
             </div>
-            </div>
+          </div>
           <div class="mb-3">
             <label for="reason" class="form-label">Reason for joining</label>
-            <textarea
-              class="form-control"
-              id="reason"
-              rows="3"
-              @blur="() => validateReason(true)"
-              @input="() => validateReason(false)"
-              v-model="formData.reason"
-            ></textarea>
+            <textarea class="form-control" id="reason" rows="3" @blur="() => validateReason(true)"
+              @input="() => validateReason(false)" v-model="formData.reason"></textarea>
             <div v-if="errors.reason" class="text-danger">
               {{ errors.reason }}
             </div>
@@ -100,27 +86,23 @@
               Submit
             </button>
 
-            <button
-              type="button"
-              class="btn btn-secondary"
-              @click="clearForm"
-            >
+            <button type="button" class="btn btn-secondary" @click="clearForm">
               Clear
             </button>
           </div>
         </form>
         <div class="row mt-5" v-if="submittedCards.length">
-  <div class="col-12">
-    <DataTable :value="submittedCards">
-      <Column field="username" header="Username"></Column>
-      <Column field="password" header="Password"></Column>
-      <Column field="isAustralian" header="Australian Resident"></Column>
-      <Column field="gender" header="Gender"></Column>
-      <Column field="reason" header="Reason"></Column>
-    </DataTable>
-  </div>
-</div>
-        
+          <div class="col-12">
+            <DataTable :value="submittedCards">
+              <Column field="username" header="Username"></Column>
+              <Column field="password" header="Password"></Column>
+              <Column field="isAustralian" header="Australian Resident"></Column>
+              <Column field="gender" header="Gender"></Column>
+              <Column field="reason" header="Reason"></Column>
+            </DataTable>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -163,6 +145,7 @@ const validateReason = (blur) => {
 const formData = ref({
   username: '',
   password: '',
+  confirmPassword: '',
   isAustralian: false,
   reason: '',
   gender: ''
@@ -172,6 +155,7 @@ const submittedCards = ref([])
 const errors = ref({
   username: null,
   password: null,
+  confirmPassword: null,
   resident: null,
   gender: null,
   reason: null
@@ -207,16 +191,26 @@ const validatePassword = (blur) => {
     errors.value.password = null
   }
 }
-
+const validateConfirmPassword = (blur) => {
+  if (formData.value.password !== formData.value.confirmPassword) {
+    if (blur) {
+      errors.value.confirmPassword = 'Passwords do not match.'
+    }
+  } else {
+    errors.value.confirmPassword = null
+  }
+}
 const submitForm = () => {
   validateName(true)
   validatePassword(true)
+  validateConfirmPassword(true)
   validateGender(true)
   validateResident(true)
   validateReason(true)
 
   if (
     !errors.value.username &&
+    !errors.value.confirmPassword &&
     !errors.value.password &&
     !errors.value.gender &&
     !errors.value.resident &&
@@ -231,6 +225,7 @@ const submitForm = () => {
 
 const clearForm = () => {
   formData.value = {
+    confirmPassword: '',
     username: '',
     password: '',
     isAustralian: false,
