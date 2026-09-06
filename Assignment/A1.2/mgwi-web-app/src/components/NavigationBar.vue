@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 const siteName = 'MGWI'
 
 const navItems = [
@@ -6,19 +7,41 @@ const navItems = [
   { name: 'Events', link: '#events' },
   { name: 'About', link: '#about' }
 ]
+
+const isMenuOpen = ref(false)
+
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value
+}
+
+const closeMenu = () => {
+  isMenuOpen.value = false
+}
 </script>
 
 <template>
   <header class="navbar">
     <div class="navbar-container">
-      <h1 class="logo">{{ siteName }}</h1>
+      <div class="navbar-top">
+  <h1 class="logo">{{ siteName }}</h1>
 
-      <nav>
+  <button
+    class="menu-button"
+    type="button"
+    @click="toggleMenu"
+    aria-label="Toggle navigation menu"
+  >
+    ☰
+  </button>
+</div>
+
+      <nav :class="{ 'nav-open': isMenuOpen }">
         <a
           v-for="item in navItems"
           :key="item.name"
           :href="item.link"
           class="nav-link"
+           @click="closeMenu"
         >
           {{ item.name }}
         </a>
@@ -48,6 +71,15 @@ const navItems = [
   font-size: 24px;
 }
 
+.navbar-top {
+  display: flex;
+  align-items: center;
+}
+
+.menu-button {
+  display: none;
+}
+
 nav {
   display: flex;
   gap: 24px;
@@ -66,16 +98,36 @@ nav {
 /* Tablet and smaller screens */
 @media (max-width: 768px) {
   .navbar-container {
-    flex-direction: column;
-    gap: 16px;
+    display: block;
     padding: 16px;
   }
 
-  nav {
+  .navbar-top {
     width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .menu-button {
+    display: block;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 16px;
+    margin-top: 16px;
+  }
+
+  nav.nav-open {
+    display: flex;
   }
 }
 

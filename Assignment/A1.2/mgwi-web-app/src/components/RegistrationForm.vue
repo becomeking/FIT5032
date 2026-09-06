@@ -4,15 +4,15 @@ import { reactive, ref } from 'vue'
 const form = reactive({
   fullName: '',
   email: '',
-  phone: '',
-  agreeToTerms: false
+  phone: ''
+  
 })
 
 const errors = reactive({
   fullName: '',
   email: '',
-  phone: '',
-  agreeToTerms: ''
+  phone: ''
+  
 })
 
 const successMessage = ref('')
@@ -57,11 +57,6 @@ const validateForm = () => {
     isValid = false
   }
 
-  // Terms validation
-  if (!form.agreeToTerms) {
-    errors.agreeToTerms = 'You must agree to the terms.'
-    isValid = false
-  }
 
   return isValid
 }
@@ -73,7 +68,7 @@ const submitForm = () => {
     form.fullName = ''
     form.email = ''
     form.phone = ''
-    form.agreeToTerms = false
+    
   }
 }
 </script>
@@ -130,19 +125,6 @@ const submitForm = () => {
           </p>
         </div>
 
-        <div class="terms-group">
-          <label>
-            <input
-              v-model="form.agreeToTerms"
-              type="checkbox"
-            />
-            I agree to the terms
-          </label>
-
-          <p v-if="errors.agreeToTerms" class="error-message">
-            {{ errors.agreeToTerms }}
-          </p>
-        </div>
 
         <button type="submit">
           Confirm Registration
@@ -193,9 +175,7 @@ const submitForm = () => {
   font-size: 16px;
 }
 
-.terms-group {
-  margin-bottom: 20px;
-}
+
 
 .error-message {
   color: #b00020;
