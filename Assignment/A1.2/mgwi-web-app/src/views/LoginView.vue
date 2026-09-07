@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { setCurrentUser } from '../data/auth.js'
 
 const router = useRouter()
 
@@ -14,6 +15,28 @@ const errors = ref({
   password: '',
   login: ''
 })
+
+const createAdminAccount = () => {
+  const users = JSON.parse(localStorage.getItem('users')) || []
+
+  const adminExists = users.some(
+    user => user.email === 'admin@mgwi.org'
+  )
+
+  if (!adminExists) {
+    users.push({
+      id: 1,
+      fullName: 'MGWI Administrator',
+      email: 'admin@mgwi.org',
+      password: 'Admin123',
+      role: 'admin'
+    })
+
+    localStorage.setItem('users', JSON.stringify(users))
+  }
+}
+
+createAdminAccount()
 
 const validateForm = () => {
   let isValid = true
@@ -58,16 +81,16 @@ const loginUser = () => {
     return
   }
 
-  const currentUser = {
-    id: user.id,
-    fullName: user.fullName,
-    email: user.email,
-    role: user.role
-  }
+  const loggedInUser = {
+  id: user.id,
+  fullName: user.fullName,
+  email: user.email,
+  role: user.role
+}
 
-  localStorage.setItem('currentUser', JSON.stringify(currentUser))
+setCurrentUser(loggedInUser)
 
-  router.push('/')
+router.push('/')
 }
 </script>
 

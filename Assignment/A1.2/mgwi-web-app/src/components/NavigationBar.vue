@@ -1,5 +1,10 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { currentUser, logoutUser } from '../data/auth.js'
+
+const router = useRouter()
+
 const siteName = 'MGWI'
 
 const navItems = [
@@ -16,6 +21,12 @@ const toggleMenu = () => {
 
 const closeMenu = () => {
   isMenuOpen.value = false
+}
+
+const logout = () => {
+  logoutUser()
+  closeMenu()
+  router.push('/')
 }
 </script>
 
@@ -45,21 +56,45 @@ const closeMenu = () => {
         >
           {{ item.name }}
         </a>
-        <router-link
-  to="/login"
-  class="nav-link"
-  @click="closeMenu"
->
-  Login
-</router-link>
+        <template v-if="!currentUser">
+  <router-link
+    to="/login"
+    class="nav-link"
+    @click="closeMenu"
+  >
+    Login
+  </router-link>
 
-<router-link
-  to="/register"
+  <router-link
+    to="/register"
+    class="nav-link"
+    @click="closeMenu"
+  >
+    Register
+  </router-link>
+</template>
+
+<template v-else>
+  <router-link
+  v-if="currentUser.role === 'admin'"
+  to="/admin"
   class="nav-link"
   @click="closeMenu"
 >
-  Register
+  Admin
 </router-link>
+  <span class="user-name">
+    Welcome, {{ currentUser.fullName }}
+  </span>
+
+  <button
+    type="button"
+    class="logout-button"
+    @click="logout"
+  >
+    Logout
+  </button>
+</template>
       </nav>
     </div>
   </header>
@@ -97,6 +132,7 @@ const closeMenu = () => {
 
 nav {
   display: flex;
+  align-items: center;
   gap: 24px;
 }
 
@@ -108,6 +144,25 @@ nav {
 
 .nav-link:hover {
   text-decoration: underline;
+}
+.user-name {
+  color: #276738;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.logout-button {
+  padding: 7px 12px;
+  border: 1px solid #276738;
+  background-color: white;
+  color: #276738;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background-color: #276738;
+  color: white;
 }
 
 /* Tablet and smaller screens */

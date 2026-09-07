@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import LoginView from '../views/LoginView.vue'
+import AdminView from '../views/AdminView.vue'
+import { currentUser } from '../data/auth.js'
 
 const routes = [
   {
@@ -18,12 +20,36 @@ const routes = [
     path: '/login',
     name: 'login',
     component: LoginView
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: AdminView,
+    meta: {
+      requiresAuth: true,
+      role: 'admin'
+    }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const user = currentUser.value
+
+  if (to.meta.requiresAuth && !user) {
+    next('/login')
+  } else if (
+    to.meta.role &&
+    (!user || user.role !== to.meta.role)
+  ) {
+    next('/')
+  } else {
+    next()
+  }
 })
 
 export default router
