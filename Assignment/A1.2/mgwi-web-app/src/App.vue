@@ -1,11 +1,15 @@
 <script setup>
 import NavigationBar from './components/NavigationBar.vue'
+import HomePage from './components/HomePage.vue'
+import EventList from './components/EventList.vue'
 import SiteFooter from './components/SiteFooter.vue'
+
 </script>
 
 <template>
   <NavigationBar />
-  <router-view></router-view>
+  <HomePage />
+  <EventList />
   <SiteFooter />
 </template>
 <style>

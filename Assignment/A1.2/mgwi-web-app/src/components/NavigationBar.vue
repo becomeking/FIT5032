@@ -3,9 +3,9 @@ import { ref } from 'vue'
 const siteName = 'MGWI'
 
 const navItems = [
-  { name: 'Home', link: '/' },
-  { name: 'Events', link: '/#events' },
-  { name: 'About', link: '/#about' }
+  { name: 'Home', link: '#home' },
+  { name: 'Events', link: '#events' },
+  { name: 'About', link: '#about' }
 ]
 
 const isMenuOpen = ref(false)
@@ -45,21 +45,6 @@ const closeMenu = () => {
         >
           {{ item.name }}
         </a>
-        <router-link
-  to="/login"
-  class="nav-link"
-  @click="closeMenu"
->
-  Login
-</router-link>
-
-<router-link
-  to="/register"
-  class="nav-link"
-  @click="closeMenu"
->
-  Register
-</router-link>
       </nav>
     </div>
   </header>
