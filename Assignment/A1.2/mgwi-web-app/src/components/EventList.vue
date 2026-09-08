@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import events from '../data/events.js'
 import RegistrationForm from './RegistrationForm.vue'
+import EventRating from './EventRating.vue'
 
 const searchTerm = ref('')
 const selectedCategory = ref('All')
@@ -180,6 +181,7 @@ const openRegistration = () => {
           {{ item }}
         </li>
       </ul>
+      <EventRating :event-id="selectedEvent.id" />
 
       <button
         type="button"
