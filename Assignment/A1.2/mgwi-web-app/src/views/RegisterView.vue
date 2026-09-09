@@ -30,12 +30,21 @@ const validateForm = () => {
   successMessage.value = ''
 
   if (!formData.value.fullName.trim()) {
-    errors.value.fullName = 'Full name is required.'
-    isValid = false
-  } else if (formData.value.fullName.trim().length < 2) {
-    errors.value.fullName = 'Full name must contain at least 2 characters.'
-    isValid = false
-  }
+  errors.value.fullName = 'Full name is required.'
+  isValid = false
+} else if (formData.value.fullName.trim().length < 2) {
+  errors.value.fullName =
+    'Full name must contain at least 2 characters.'
+  isValid = false
+} else if (formData.value.fullName.trim().length > 50) {
+  errors.value.fullName =
+    'Full name cannot exceed 50 characters.'
+  isValid = false
+} else if (/[<>]/.test(formData.value.fullName)) {
+  errors.value.fullName =
+    'Full name contains invalid characters.'
+  isValid = false
+}
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -48,12 +57,21 @@ const validateForm = () => {
   }
 
   if (!formData.value.password) {
-    errors.value.password = 'Password is required.'
-    isValid = false
-  } else if (formData.value.password.length < 8) {
-    errors.value.password = 'Password must contain at least 8 characters.'
-    isValid = false
-  }
+  errors.value.password = 'Password is required.'
+  isValid = false
+} else if (formData.value.password.length < 8) {
+  errors.value.password =
+    'Password must contain at least 8 characters.'
+  isValid = false
+} else if (
+  !/[A-Z]/.test(formData.value.password) ||
+  !/[a-z]/.test(formData.value.password) ||
+  !/[0-9]/.test(formData.value.password)
+) {
+  errors.value.password =
+    'Password must include uppercase, lowercase and a number.'
+  isValid = false
+}
 
   if (!formData.value.confirmPassword) {
     errors.value.confirmPassword = 'Please confirm your password.'

@@ -5,7 +5,11 @@ const users = ref(
   JSON.parse(localStorage.getItem('users')) || []
 )
 
+const registrations = ref(
+  JSON.parse(localStorage.getItem('eventRegistrations')) || []
+)
 const message = ref('')
+const registrationMessage = ref('')
 
 const saveUsers = () => {
   localStorage.setItem('users', JSON.stringify(users.value))
@@ -37,6 +41,34 @@ const deleteUser = (userId) => {
 
     saveUsers()
     message.value = 'User deleted successfully.'
+  }
+}
+const saveRegistrations = () => {
+  localStorage.setItem(
+    'eventRegistrations',
+    JSON.stringify(registrations.value)
+  )
+}
+
+const updateRegistrationStatus = () => {
+  saveRegistrations()
+  registrationMessage.value =
+  'Registration status updated successfully.'
+}
+
+const deleteRegistration = (registrationId) => {
+  const confirmed = window.confirm(
+    'Are you sure you want to delete this registration?'
+  )
+
+  if (confirmed) {
+    registrations.value = registrations.value.filter(
+      registration => registration.id !== registrationId
+    )
+
+    saveRegistrations()
+    registrationMessage.value =
+  'Registration deleted successfully.'
   }
 }
 </script>
@@ -102,6 +134,75 @@ const deleteUser = (userId) => {
       <p v-else>
         No registered users found.
       </p>
+      <div class="registration-management">
+  <h2>Event Registration Management</h2>
+
+  <p>
+    Review and manage registrations for MGWI environmental events.
+  </p>
+  <p
+  v-if="registrationMessage"
+  class="success-message"
+>
+  {{ registrationMessage }}
+</p>
+
+
+  <div
+    v-if="registrations.length > 0"
+    class="table-wrapper"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th>Participant</th>
+          <th>Event</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr
+          v-for="registration in registrations"
+          :key="registration.id"
+        >
+          <td>{{ registration.fullName }}</td>
+          <td>{{ registration.eventTitle }}</td>
+          <td>{{ registration.email }}</td>
+          <td>{{ registration.phone }}</td>
+
+          <td>
+            <select
+              v-model="registration.status"
+              @change="updateRegistrationStatus"
+            >
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              class="delete-button"
+              @click="deleteRegistration(registration.id)"
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p v-else>
+    No event registrations found.
+  </p>
+</div>
     </section>
   </main>
 </template>
@@ -130,6 +231,12 @@ const deleteUser = (userId) => {
   background-color: #e4f3e7;
   color: #276738;
   font-weight: bold;
+}
+
+.registration-management {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 2px solid #dddddd;
 }
 
 .table-wrapper {

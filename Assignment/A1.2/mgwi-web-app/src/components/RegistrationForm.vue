@@ -1,5 +1,11 @@
 <script setup>
 import { reactive, ref } from 'vue'
+const props = defineProps({
+  event: {
+    type: Object,
+    required: true
+  }
+})
 
 const form = reactive({
   fullName: '',
@@ -23,28 +29,36 @@ const validateForm = () => {
   errors.fullName = ''
   errors.email = ''
   errors.phone = ''
-  errors.agreeToTerms = ''
   successMessage.value = ''
 
   // Full Name validation
   if (!form.fullName.trim()) {
-    errors.fullName = 'Full name is required.'
-    isValid = false
-  } else if (form.fullName.trim().length < 2) {
-    errors.fullName = 'Full name must contain at least 2 characters.'
-    isValid = false
-  }
+  errors.fullName = 'Full name is required.'
+  isValid = false
+} else if (form.fullName.trim().length < 2) {
+  errors.fullName = 'Full name must contain at least 2 characters.'
+  isValid = false
+} else if (form.fullName.trim().length > 50) {
+  errors.fullName = 'Full name cannot exceed 50 characters.'
+  isValid = false
+} else if (/[<>]/.test(form.fullName)) {
+  errors.fullName = 'Full name contains invalid characters.'
+  isValid = false
+}
 
   // Email validation
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-  if (!form.email.trim()) {
-    errors.email = 'Email is required.'
-    isValid = false
-  } else if (!emailPattern.test(form.email)) {
-    errors.email = 'Please enter a valid email address.'
-    isValid = false
-  }
+ if (!form.email.trim()) {
+  errors.email = 'Email is required.'
+  isValid = false
+} else if (!emailPattern.test(form.email)) {
+  errors.email = 'Please enter a valid email address.'
+  isValid = false
+} else if (form.email.trim().length > 100) {
+  errors.email = 'Email cannot exceed 100 characters.'
+  isValid = false
+}
 
   // Phone validation
   const phonePattern = /^[0-9]{8,12}$/
@@ -62,14 +76,48 @@ const validateForm = () => {
 }
 
 const submitForm = () => {
-  if (validateForm()) {
-    successMessage.value = 'Registration successful!'
-
-    form.fullName = ''
-    form.email = ''
-    form.phone = ''
-    
+  if (!validateForm()) {
+    return
   }
+
+  const registrations =
+    JSON.parse(localStorage.getItem('eventRegistrations')) || []
+
+  const email = form.email.trim().toLowerCase()
+
+  const alreadyRegistered = registrations.some(
+    registration =>
+      registration.eventId === props.event.id &&
+      registration.email === email
+  )
+
+  if (alreadyRegistered) {
+    errors.email =
+      'This email is already registered for this event.'
+    return
+  }
+
+  registrations.push({
+    id: Date.now(),
+    eventId: props.event.id,
+    eventTitle: props.event.title,
+    fullName: form.fullName.trim(),
+    email: email,
+    phone: form.phone.trim(),
+    status: 'Pending'
+  })
+
+  localStorage.setItem(
+    'eventRegistrations',
+    JSON.stringify(registrations)
+  )
+
+  successMessage.value =
+    `Registration for ${props.event.title} was successful!`
+
+  form.fullName = ''
+  form.email = ''
+  form.phone = ''
 }
 </script>
 
@@ -78,7 +126,7 @@ const submitForm = () => {
     <div class="registration-form">
       <h2>Register for an Event</h2>
 
-      <form @submit.prevent="submitForm">
+      <form @submit.prevent="submitForm" novalidate>
 
         <div class="form-group">
           <label for="fullName">Full Name</label>
@@ -87,6 +135,7 @@ const submitForm = () => {
             id="fullName"
             v-model="form.fullName"
             type="text"
+            maxlength="50"
             placeholder="Enter your full name"
           />
 
@@ -102,6 +151,7 @@ const submitForm = () => {
             id="email"
             v-model="form.email"
             type="text"
+            maxlength="100"
             placeholder="Enter your email"
           />
 
@@ -117,6 +167,7 @@ const submitForm = () => {
             id="phone"
             v-model="form.phone"
             type="text"
+            maxlength="12"
             placeholder="Enter your phone number"
           />
 

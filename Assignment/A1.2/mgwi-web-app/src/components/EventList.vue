@@ -200,7 +200,7 @@ const openRegistration = () => {
           <strong>{{ selectedEvent.title }}</strong>
         </p>
 
-        <RegistrationForm />
+        <RegistrationForm :event="selectedEvent" />
       </div>
     </section>
   </section>
