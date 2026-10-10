@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { currentUser, logoutUser } from '../data/auth.js'
+import { signOut } from 'firebase/auth'
+import { auth } from '../firebase/init'
 
 const router = useRouter()
 
@@ -24,9 +26,15 @@ const closeMenu = () => {
 }
 
 const logout = () => {
-  logoutUser()
-  closeMenu()
-  router.push('/')
+  signOut(auth)
+    .then(() => {
+      logoutUser()
+      closeMenu()
+      router.push('/')
+    })
+    .catch((error) => {
+      console.log(error.code)
+    })
 }
 </script>
 

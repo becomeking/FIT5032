@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const users = ref(
   JSON.parse(localStorage.getItem('users')) || []
@@ -10,6 +10,172 @@ const registrations = ref(
 )
 const message = ref('')
 const registrationMessage = ref('')
+const userSearch = ref('')
+const userSortKey = ref('fullName')
+const userSortOrder = ref('asc')
+const userCurrentPage = ref(1)
+const userPageSize = 10
+const userNameSearch = ref('')
+const userEmailSearch = ref('')
+const userRoleSearch = ref('')
+const registrationSearch = ref('')
+const registrationSortKey = ref('fullName')
+const registrationSortOrder = ref('asc')
+const registrationCurrentPage = ref(1)
+const registrationPageSize = 10
+
+const registrationNameSearch = ref('')
+const registrationEventSearch = ref('')
+const registrationEmailSearch = ref('')
+const registrationPhoneSearch = ref('')
+const registrationStatusSearch = ref('')
+
+const filteredUsers = computed(() => {
+  const keyword = userSearch.value.toLowerCase()
+  const nameKeyword = userNameSearch.value.toLowerCase()
+  const emailKeyword = userEmailSearch.value.toLowerCase()
+  const roleKeyword = userRoleSearch.value.toLowerCase()
+
+  return users.value
+    .filter(user => {
+  const name = (user.fullName || user.fullname || '').toLowerCase()
+  const email = (user.email || '').toLowerCase()
+  const role = (user.role || '').toLowerCase()
+
+  const matchesGlobal =
+    name.includes(keyword) ||
+    email.includes(keyword) ||
+    role.includes(keyword)
+
+  const matchesName = name.includes(nameKeyword)
+  const matchesEmail = email.includes(emailKeyword)
+  const matchesRole = role.includes(roleKeyword)
+
+  return matchesGlobal && matchesName && matchesEmail && matchesRole
+})
+    .sort((a, b) => {
+      const valueA = String(
+  userSortKey.value === 'fullName'
+    ? (a.fullName || a.fullname || '')
+    : (a[userSortKey.value] || '')
+).toLowerCase()
+
+const valueB = String(
+  userSortKey.value === 'fullName'
+    ? (b.fullName || b.fullname || '')
+    : (b[userSortKey.value] || '')
+).toLowerCase()
+
+      if (valueA < valueB) {
+        return userSortOrder.value === 'asc' ? -1 : 1
+      }
+
+      if (valueA > valueB) {
+        return userSortOrder.value === 'asc' ? 1 : -1
+      }
+
+      return 0
+    })
+})
+
+const paginatedUsers = computed(() => {
+  const start = (userCurrentPage.value - 1) * userPageSize
+  const end = start + userPageSize
+
+  return filteredUsers.value.slice(start, end)
+})
+
+const userTotalPages = computed(() => {
+  return Math.ceil(filteredUsers.value.length / userPageSize)
+})
+
+const sortUsers = (key) => {
+  if (userSortKey.value === key) {
+    userSortOrder.value =
+      userSortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    userSortKey.value = key
+    userSortOrder.value = 'asc'
+  }
+}
+
+const filteredRegistrations = computed(() => {
+  const keyword = registrationSearch.value.toLowerCase()
+  const nameKeyword = registrationNameSearch.value.toLowerCase()
+  const eventKeyword = registrationEventSearch.value.toLowerCase()
+  const emailKeyword = registrationEmailSearch.value.toLowerCase()
+  const phoneKeyword = registrationPhoneSearch.value.toLowerCase()
+  const statusKeyword = registrationStatusSearch.value.toLowerCase()
+
+  return registrations.value
+    .filter(registration => {
+      const name = (registration.fullName || '').toLowerCase()
+      const event = (registration.eventTitle || '').toLowerCase()
+      const email = (registration.email || '').toLowerCase()
+      const phone = (registration.phone || '').toLowerCase()
+      const status = (registration.status || '').toLowerCase()
+
+      const matchesGlobal =
+        name.includes(keyword) ||
+        event.includes(keyword) ||
+        email.includes(keyword) ||
+        phone.includes(keyword) ||
+        status.includes(keyword)
+
+      const matchesName = name.includes(nameKeyword)
+      const matchesEvent = event.includes(eventKeyword)
+      const matchesEmail = email.includes(emailKeyword)
+      const matchesPhone = phone.includes(phoneKeyword)
+      const matchesStatus = status.includes(statusKeyword)
+
+      return (
+        matchesGlobal &&
+        matchesName &&
+        matchesEvent &&
+        matchesEmail &&
+        matchesPhone &&
+        matchesStatus
+      )
+    })
+    .sort((a, b) => {
+      const valueA = String(a[registrationSortKey.value] || '').toLowerCase()
+      const valueB = String(b[registrationSortKey.value] || '').toLowerCase()
+
+      if (valueA < valueB) {
+        return registrationSortOrder.value === 'asc' ? -1 : 1
+      }
+
+      if (valueA > valueB) {
+        return registrationSortOrder.value === 'asc' ? 1 : -1
+      }
+
+      return 0
+    })
+})
+
+const paginatedRegistrations = computed(() => {
+  const start =
+    (registrationCurrentPage.value - 1) * registrationPageSize
+  const end = start + registrationPageSize
+
+  return filteredRegistrations.value.slice(start, end)
+})
+
+const registrationTotalPages = computed(() => {
+  return Math.ceil(
+    filteredRegistrations.value.length / registrationPageSize
+  )
+})
+
+const sortRegistrations = (key) => {
+  if (registrationSortKey.value === key) {
+    registrationSortOrder.value =
+      registrationSortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    registrationSortKey.value = key
+    registrationSortOrder.value = 'asc'
+  }
+}
 
 const saveUsers = () => {
   localStorage.setItem('users', JSON.stringify(users.value))
@@ -87,22 +253,56 @@ const deleteRegistration = (registrationId) => {
       </p>
 
       <div v-if="users.length > 0" class="table-wrapper">
+        <input
+           v-model="userSearch"
+           type="text"
+           placeholder="Search users"
+         />
+
         <table>
           <thead>
             <tr>
-              <th>Full Name</th>
-              <th>Email</th>
-              <th>Role</th>
+              <th @click="sortUsers('fullName')">Full Name</th>
+              <th @click="sortUsers('email')">Email</th>
+              <th @click="sortUsers('role')">Role</th>
               <th>Action</th>
             </tr>
+            <tr>
+  <th>
+    <input
+      v-model="userNameSearch"
+      type="text"
+      placeholder="Search name"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="userEmailSearch"
+      type="text"
+      placeholder="Search email"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="userRoleSearch"
+      type="text"
+      placeholder="Search role"
+    />
+  </th>
+
+  <th></th>
+</tr>
+
           </thead>
 
           <tbody>
             <tr
-              v-for="user in users"
+              v-for="user in paginatedUsers"
               :key="user.id"
             >
-              <td>{{ user.fullName }}</td>
+              <td>{{ user.fullName || user.fullname }}</td>
               <td>{{ user.email }}</td>
 
               <td>
@@ -129,11 +329,32 @@ const deleteRegistration = (registrationId) => {
             </tr>
           </tbody>
         </table>
-      </div>
 
-      <p v-else>
-        No registered users found.
-      </p>
+<div class="pagination">
+  <button
+    @click="userCurrentPage--"
+    :disabled="userCurrentPage === 1"
+  >
+    Previous
+  </button>
+
+  <span>
+    Page {{ userCurrentPage }} of {{ userTotalPages }}
+  </span>
+
+  <button
+    @click="userCurrentPage++"
+    :disabled="userCurrentPage === userTotalPages"
+  >
+    Next
+  </button>
+</div>
+
+</div>
+
+<p v-else>
+  No registered users found.
+</p>
       <div class="registration-management">
   <h2>Event Registration Management</h2>
 
@@ -147,26 +368,76 @@ const deleteRegistration = (registrationId) => {
   {{ registrationMessage }}
 </p>
 
-
   <div
-    v-if="registrations.length > 0"
-    class="table-wrapper"
-  >
+  v-if="registrations.length > 0"
+  class="table-wrapper"
+>
+  <input
+    v-model="registrationSearch"
+    type="text"
+    placeholder="Search registrations"
+  />
+
+  
     <table>
       <thead>
         <tr>
-          <th>Participant</th>
-          <th>Event</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Status</th>
-          <th>Action</th>
+         <th @click="sortRegistrations('fullName')">Participant</th>
+         <th @click="sortRegistrations('eventTitle')">Event</th>
+         <th @click="sortRegistrations('email')">Email</th>
+         <th @click="sortRegistrations('phone')">Phone</th>
+         <th @click="sortRegistrations('status')">Status</th>
+<th>Action</th>
         </tr>
+        <tr>
+  <th>
+    <input
+      v-model="registrationNameSearch"
+      type="text"
+      placeholder="Search participant"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="registrationEventSearch"
+      type="text"
+      placeholder="Search event"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="registrationEmailSearch"
+      type="text"
+      placeholder="Search email"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="registrationPhoneSearch"
+      type="text"
+      placeholder="Search phone"
+    />
+  </th>
+
+  <th>
+    <input
+      v-model="registrationStatusSearch"
+      type="text"
+      placeholder="Search status"
+    />
+  </th>
+
+  <th></th>
+</tr>
+
       </thead>
 
       <tbody>
         <tr
-          v-for="registration in registrations"
+          v-for="registration in paginatedRegistrations"
           :key="registration.id"
         >
           <td>{{ registration.fullName }}</td>
@@ -197,6 +468,26 @@ const deleteRegistration = (registrationId) => {
         </tr>
       </tbody>
     </table>
+    <div class="pagination">
+  <button
+    @click="registrationCurrentPage--"
+    :disabled="registrationCurrentPage === 1"
+  >
+    Previous
+  </button>
+
+  <span>
+    Page {{ registrationCurrentPage }} of {{ registrationTotalPages }}
+  </span>
+
+  <button
+    @click="registrationCurrentPage++"
+    :disabled="registrationCurrentPage === registrationTotalPages"
+  >
+    Next
+  </button>
+</div>
+
   </div>
 
   <p v-else>

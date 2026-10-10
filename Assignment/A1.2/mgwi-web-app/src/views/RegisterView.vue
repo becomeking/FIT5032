@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '../firebase/init'
 
 const router = useRouter()
 
@@ -91,36 +93,44 @@ const registerUser = () => {
     return
   }
 
-  const users = JSON.parse(localStorage.getItem('users')) || []
-
-  const emailExists = users.some(
-    user =>
-      user.email.toLowerCase() ===
-      formData.value.email.trim().toLowerCase()
+  createUserWithEmailAndPassword(
+    auth,
+    formData.value.email.trim(),
+    formData.value.password
   )
+    .then((userCredential) => {
+      console.log('Firebase Register Successful!')
+      console.log(userCredential.user)
 
-  if (emailExists) {
-    errors.value.email = 'An account with this email already exists.'
-    return
-  }
+      const users = JSON.parse(localStorage.getItem('users')) || []
 
-  const newUser = {
-    id: Date.now(),
-    fullName: formData.value.fullName.trim(),
-    email: formData.value.email.trim().toLowerCase(),
-    password: formData.value.password,
-    role: 'user'
-  }
+      const newUser = {
+        id: Date.now(),
+        firebaseUid: userCredential.user.uid,
+        fullName: formData.value.fullName.trim(),
+        email: formData.value.email.trim().toLowerCase(),
+        role: 'user'
+      }
 
-  users.push(newUser)
-  localStorage.setItem('users', JSON.stringify(users))
+      users.push(newUser)
+      localStorage.setItem('users', JSON.stringify(users))
 
-  successMessage.value =
-    'Registration successful. Redirecting to login...'
+      successMessage.value =
+        'Registration successful. Redirecting to login...'
 
-  setTimeout(() => {
-    router.push('/login')
-  }, 1000)
+      setTimeout(() => {
+        router.push('/login')
+      }, 1000)
+    })
+    .catch((error) => {
+      console.log(error.code)
+
+      if (error.code === 'auth/email-already-in-use') {
+        errors.value.email = 'An account with this email already exists.'
+      } else {
+        errors.value.email = 'Registration failed. Please try again.'
+      }
+    })
 }
 </script>
 

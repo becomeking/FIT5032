@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { setCurrentUser } from '../data/auth.js'
+import { signInWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '../firebase/init'
 
 const router = useRouter()
 
@@ -68,29 +70,38 @@ const loginUser = () => {
     return
   }
 
-  const users = JSON.parse(localStorage.getItem('users')) || []
-
-  const user = users.find(
-    savedUser =>
-      savedUser.email === formData.value.email.trim().toLowerCase() &&
-      savedUser.password === formData.value.password
+  signInWithEmailAndPassword(
+    auth,
+    formData.value.email.trim(),
+    formData.value.password
   )
+    .then((userCredential) => {
+      console.log('Firebase Sign In Successful!')
+      console.log(userCredential.user)
 
-  if (!user) {
-    errors.value.login = 'Incorrect email or password.'
-    return
-  }
+      const users = JSON.parse(localStorage.getItem('users')) || []
 
-  const loggedInUser = {
-  id: user.id,
-  fullName: user.fullName,
-  email: user.email,
-  role: user.role
+      const user = users.find(
+        savedUser =>
+          savedUser.email.toLowerCase() ===
+          userCredential.user.email.toLowerCase()
+      )
+
+    const loggedInUser = {
+  id: user ? user.id : userCredential.user.uid,
+  fullName: user ? (user.fullName || user.fullname || '') : '',
+  email: userCredential.user.email,
+  role: user ? user.role : 'user'
 }
 
-setCurrentUser(loggedInUser)
+      setCurrentUser(loggedInUser)
 
-router.push('/')
+      router.push('/')
+    })
+    .catch((error) => {
+      console.log(error.code)
+      errors.value.login = 'Incorrect email or password.'
+    })
 }
 </script>
 
