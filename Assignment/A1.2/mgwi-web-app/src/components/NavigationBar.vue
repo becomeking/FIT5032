@@ -12,7 +12,8 @@ const siteName = 'MGWI'
 const navItems = [
   { name: 'Home', link: '/' },
   { name: 'Events', link: '/#events' },
-  { name: 'About', link: '/#about' }
+  { name: 'About', link: '/#about' },
+  { name: 'Email', link: '/email' }
 ]
 
 const isMenuOpen = ref(false)

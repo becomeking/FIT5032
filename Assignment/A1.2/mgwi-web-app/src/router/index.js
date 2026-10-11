@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import LoginView from '../views/LoginView.vue'
 import AdminView from '../views/AdminView.vue'
+import EmailView from '../views/EmailView.vue'
 import { currentUser } from '../data/auth.js'
 
 const routes = [
@@ -20,6 +21,11 @@ const routes = [
     path: '/login',
     name: 'login',
     component: LoginView
+  },
+  {
+    path: '/email',
+    name: 'email',
+    component: EmailView
   },
   {
     path: '/admin',

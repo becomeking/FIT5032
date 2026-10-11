@@ -1,5 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { collection, addDoc } from 'firebase/firestore'
+import { db } from '../firebase/init.js'
 const props = defineProps({
   event: {
     type: Object,
@@ -75,7 +77,7 @@ const validateForm = () => {
   return isValid
 }
 
-const submitForm = () => {
+const submitForm = async () => {
   if (!validateForm()) {
     return
   }
@@ -97,20 +99,23 @@ const submitForm = () => {
     return
   }
 
-  registrations.push({
-    id: Date.now(),
-    eventId: props.event.id,
-    eventTitle: props.event.title,
-    fullName: form.fullName.trim(),
-    email: email,
-    phone: form.phone.trim(),
-    status: 'Pending'
-  })
+ const newRegistration = {
+  id: Date.now(),
+  eventId: props.event.id,
+  eventTitle: props.event.title,
+  fullName: form.fullName.trim(),
+  email: email,
+  phone: form.phone.trim(),
+  status: 'Pending'
+}
+
+registrations.push(newRegistration)
 
   localStorage.setItem(
     'eventRegistrations',
     JSON.stringify(registrations)
   )
+  await addDoc(collection(db, 'registrations'), newRegistration)
 
   successMessage.value =
     `Registration for ${props.event.title} was successful!`
