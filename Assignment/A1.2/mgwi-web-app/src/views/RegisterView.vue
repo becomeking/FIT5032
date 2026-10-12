@@ -135,9 +135,9 @@ const registerUser = () => {
 </script>
 
 <template>
-  <main class="auth-page">
-    <section class="auth-card">
-      <h2>Create an Account</h2>
+  <main id="main-content" class="auth-page" tabindex="-1">
+    <section class="auth-card" aria-labelledby="register-heading">
+      <h2 id="register-heading">Create an Account</h2>
 
       <p class="auth-description">
         Register to join MGWI environmental activities.
@@ -153,9 +153,12 @@ const registerUser = () => {
             type="text"
             maxlength="50"
             placeholder="Enter your full name"
+            autocomplete="name"
+            :aria-invalid="Boolean(errors.fullName)"
+            :aria-describedby="errors.fullName ? 'registerNameError' : undefined"
           />
 
-          <p v-if="errors.fullName" class="error-message">
+          <p v-if="errors.fullName" id="registerNameError" class="error-message" role="alert">
             {{ errors.fullName }}
           </p>
         </div>
@@ -169,9 +172,12 @@ const registerUser = () => {
             type="email"
             maxlength="100"
             placeholder="Enter your email"
+            autocomplete="email"
+            :aria-invalid="Boolean(errors.email)"
+            :aria-describedby="errors.email ? 'registerEmailError' : undefined"
           />
 
-          <p v-if="errors.email" class="error-message">
+          <p v-if="errors.email" id="registerEmailError" class="error-message" role="alert">
             {{ errors.email }}
           </p>
         </div>
@@ -185,9 +191,12 @@ const registerUser = () => {
             type="password"
             maxlength="50"
             placeholder="Enter at least 8 characters"
+            autocomplete="new-password"
+            :aria-invalid="Boolean(errors.password)"
+            :aria-describedby="errors.password ? 'registerPasswordError' : undefined"
           />
 
-          <p v-if="errors.password" class="error-message">
+          <p v-if="errors.password" id="registerPasswordError" class="error-message" role="alert">
             {{ errors.password }}
           </p>
         </div>
@@ -201,9 +210,12 @@ const registerUser = () => {
             type="password"
             maxlength="50"
             placeholder="Enter your password again"
+            autocomplete="new-password"
+            :aria-invalid="Boolean(errors.confirmPassword)"
+            :aria-describedby="errors.confirmPassword ? 'confirmPasswordError' : undefined"
           />
 
-          <p v-if="errors.confirmPassword" class="error-message">
+          <p v-if="errors.confirmPassword" id="confirmPasswordError" class="error-message" role="alert">
             {{ errors.confirmPassword }}
           </p>
         </div>
@@ -212,7 +224,7 @@ const registerUser = () => {
           Register
         </button>
 
-        <p v-if="successMessage" class="success-message">
+        <p v-if="successMessage" class="success-message" role="status" aria-live="polite">
           {{ successMessage }}
         </p>
       </form>

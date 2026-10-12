@@ -100,7 +100,7 @@ const rateEvent = (score) => {
       </span>
     </div>
 
-    <div class="stars" aria-label="Event rating">
+    <div class="stars" role="group" aria-label="Choose an event rating">
       <button
         v-for="star in 5"
         :key="star"
@@ -108,6 +108,7 @@ const rateEvent = (score) => {
         class="star-button"
         :class="{ selected: star <= selectedRating }"
         :aria-label="`Rate ${star} out of 5`"
+        :aria-pressed="star === selectedRating"
         @click="rateEvent(star)"
       >
         ★
@@ -122,7 +123,7 @@ const rateEvent = (score) => {
       Log in to submit a rating.
     </p>
 
-    <p v-if="message" class="feedback-message">
+    <p v-if="message" class="feedback-message" role="status" aria-live="polite">
       {{ message }}
     </p>
   </section>

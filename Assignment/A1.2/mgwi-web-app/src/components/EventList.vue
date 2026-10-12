@@ -56,21 +56,24 @@ const openRegistration = () => {
 </script>
 
 <template>
-  <section id="events" class="events-section">
-    <h2>Upcoming Environmental Events</h2>
+  <section id="events" class="events-section" aria-labelledby="events-heading">
+    <h2 id="events-heading">Upcoming Environmental Events</h2>
 
     <p class="section-description">
       Discover local urban greening, tree-planting and biodiversity activities.
     </p>
 
     <div class="event-filters">
+      <label class="visually-hidden" for="eventSearch">Search events</label>
       <input
+        id="eventSearch"
         v-model="searchTerm"
         type="search"
         placeholder="Search events..."
       />
 
-      <select v-model="selectedCategory">
+      <label class="visually-hidden" for="eventCategory">Filter by category</label>
+      <select id="eventCategory" v-model="selectedCategory">
         <option
           v-for="category in categories"
           :key="category"
@@ -80,7 +83,8 @@ const openRegistration = () => {
         </option>
       </select>
 
-      <select v-model="selectedDate">
+      <label class="visually-hidden" for="eventDate">Filter by date</label>
+      <select id="eventDate" v-model="selectedDate">
         <option
           v-for="date in dates"
           :key="date"
@@ -120,6 +124,7 @@ const openRegistration = () => {
     <p
       v-else
       class="no-results"
+      role="status"
     >
       No events found.
     </p>
@@ -127,9 +132,10 @@ const openRegistration = () => {
     <section
       v-if="selectedEvent"
       class="event-details"
+      aria-labelledby="event-details-heading"
     >
       <div class="details-header">
-        <h2>{{ selectedEvent.title }}</h2>
+        <h2 id="event-details-heading">{{ selectedEvent.title }}</h2>
 
         <button
           type="button"
@@ -293,6 +299,18 @@ const openRegistration = () => {
   width: 100%;
   padding: 10px;
   font-size: 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .no-results {

@@ -129,9 +129,13 @@ registrations.push(newRegistration)
 <template>
   <section class="registration-section">
     <div class="registration-form">
-      <h2>Register for an Event</h2>
+      <h2 id="registration-heading">Register for an Event</h2>
 
-      <form @submit.prevent="submitForm" novalidate>
+      <form
+        aria-labelledby="registration-heading"
+        @submit.prevent="submitForm"
+        novalidate
+      >
 
         <div class="form-group">
           <label for="fullName">Full Name</label>
@@ -142,9 +146,16 @@ registrations.push(newRegistration)
             type="text"
             maxlength="50"
             placeholder="Enter your full name"
+            :aria-invalid="Boolean(errors.fullName)"
+            :aria-describedby="errors.fullName ? 'registrationNameError' : undefined"
           />
 
-          <p v-if="errors.fullName" class="error-message">
+          <p
+            v-if="errors.fullName"
+            id="registrationNameError"
+            class="error-message"
+            role="alert"
+          >
             {{ errors.fullName }}
           </p>
         </div>
@@ -158,9 +169,16 @@ registrations.push(newRegistration)
             type="text"
             maxlength="100"
             placeholder="Enter your email"
+            :aria-invalid="Boolean(errors.email)"
+            :aria-describedby="errors.email ? 'registrationEmailError' : undefined"
           />
 
-          <p v-if="errors.email" class="error-message">
+          <p
+            v-if="errors.email"
+            id="registrationEmailError"
+            class="error-message"
+            role="alert"
+          >
             {{ errors.email }}
           </p>
         </div>
@@ -174,9 +192,16 @@ registrations.push(newRegistration)
             type="text"
             maxlength="12"
             placeholder="Enter your phone number"
+            :aria-invalid="Boolean(errors.phone)"
+            :aria-describedby="errors.phone ? 'registrationPhoneError' : undefined"
           />
 
-          <p v-if="errors.phone" class="error-message">
+          <p
+            v-if="errors.phone"
+            id="registrationPhoneError"
+            class="error-message"
+            role="alert"
+          >
             {{ errors.phone }}
           </p>
         </div>
@@ -186,7 +211,12 @@ registrations.push(newRegistration)
           Confirm Registration
         </button>
 
-        <p v-if="successMessage" class="success-message">
+        <p
+          v-if="successMessage"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        >
           {{ successMessage }}
         </p>
 

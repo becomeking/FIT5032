@@ -71,7 +71,7 @@ const sendEmail = event => {
 </script>
 
 <template>
-  <main class="email-page">
+  <main id="main-content" class="email-page" tabindex="-1">
     <section class="email-card" aria-labelledby="email-heading">
       <h2 id="email-heading">Email the MGWI Team</h2>
       <p>Send a message and include one attachment of up to 10 MB.</p>
@@ -99,7 +99,7 @@ const sendEmail = event => {
             :aria-invalid="Boolean(errors.name)"
             aria-describedby="nameError"
           />
-          <p v-if="errors.name" id="nameError" class="error-message">
+          <p v-if="errors.name" id="nameError" class="error-message" role="alert">
             {{ errors.name }}
           </p>
         </div>
@@ -116,7 +116,7 @@ const sendEmail = event => {
             :aria-invalid="Boolean(errors.email)"
             aria-describedby="emailError"
           />
-          <p v-if="errors.email" id="emailError" class="error-message">
+          <p v-if="errors.email" id="emailError" class="error-message" role="alert">
             {{ errors.email }}
           </p>
         </div>
@@ -133,7 +133,7 @@ const sendEmail = event => {
             :aria-invalid="Boolean(errors.subject)"
             aria-describedby="subjectError"
           />
-          <p v-if="errors.subject" id="subjectError" class="error-message">
+          <p v-if="errors.subject" id="subjectError" class="error-message" role="alert">
             {{ errors.subject }}
           </p>
         </div>
@@ -150,7 +150,7 @@ const sendEmail = event => {
             :aria-invalid="Boolean(errors.message)"
             aria-describedby="messageError"
           ></textarea>
-          <p v-if="errors.message" id="messageError" class="error-message">
+          <p v-if="errors.message" id="messageError" class="error-message" role="alert">
             {{ errors.message }}
           </p>
         </div>
@@ -171,6 +171,7 @@ const sendEmail = event => {
             v-if="errors.attachment"
             id="attachmentError"
             class="error-message"
+            role="alert"
           >
             {{ errors.attachment }}
           </p>

@@ -106,9 +106,9 @@ const loginUser = () => {
 </script>
 
 <template>
-  <main class="auth-page">
-    <section class="auth-card">
-      <h2>Log In</h2>
+  <main id="main-content" class="auth-page" tabindex="-1">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <h2 id="login-heading">Log In</h2>
 
       <p class="auth-description">
         Log in to access your MGWI account.
@@ -124,9 +124,12 @@ const loginUser = () => {
             type="email"
             maxlength="100"
             placeholder="Enter your email"
+            autocomplete="email"
+            :aria-invalid="Boolean(errors.email)"
+            :aria-describedby="errors.email ? 'loginEmailError' : undefined"
           />
 
-          <p v-if="errors.email" class="error-message">
+          <p v-if="errors.email" id="loginEmailError" class="error-message" role="alert">
             {{ errors.email }}
           </p>
         </div>
@@ -140,14 +143,17 @@ const loginUser = () => {
             type="password"
             maxlength="50"
             placeholder="Enter your password"
+            autocomplete="current-password"
+            :aria-invalid="Boolean(errors.password)"
+            :aria-describedby="errors.password ? 'loginPasswordError' : undefined"
           />
 
-          <p v-if="errors.password" class="error-message">
+          <p v-if="errors.password" id="loginPasswordError" class="error-message" role="alert">
             {{ errors.password }}
           </p>
         </div>
 
-        <p v-if="errors.login" class="error-message login-error">
+        <p v-if="errors.login" class="error-message login-error" role="alert">
           {{ errors.login }}
         </p>
 

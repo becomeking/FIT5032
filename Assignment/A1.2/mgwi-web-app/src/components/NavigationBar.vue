@@ -50,12 +50,18 @@ const logout = () => {
     type="button"
     @click="toggleMenu"
     aria-label="Toggle navigation menu"
+    :aria-expanded="isMenuOpen"
+    aria-controls="primary-navigation"
   >
     ☰
   </button>
 </div>
 
-      <nav :class="{ 'nav-open': isMenuOpen }">
+      <nav
+        id="primary-navigation"
+        aria-label="Primary navigation"
+        :class="{ 'nav-open': isMenuOpen }"
+      >
         <a
           v-for="item in navItems"
           :key="item.name"

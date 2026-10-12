@@ -240,7 +240,7 @@ const deleteRegistration = (registrationId) => {
 </script>
 
 <template>
-  <main class="admin-page">
+  <main id="main-content" class="admin-page" tabindex="-1">
     <section class="admin-panel">
       <h2>Admin User Management</h2>
 

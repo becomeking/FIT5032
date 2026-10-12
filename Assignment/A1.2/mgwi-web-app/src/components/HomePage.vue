@@ -6,9 +6,9 @@ const description =
 </script>
 
 <template>
-  <main id="home" class="home-page">
-    <section class="hero">
-      <h2>{{ organisationName }}</h2>
+  <main id="main-content" class="home-page" tabindex="-1">
+    <section class="hero" aria-labelledby="home-heading">
+      <h2 id="home-heading">{{ organisationName }}</h2>
 
       <p>
         {{ description }}
@@ -19,8 +19,8 @@ const description =
       </a>
     </section>
 
-    <section id="about" class="about-section">
-      <h2>About MGWI</h2>
+    <section id="about" class="about-section" aria-labelledby="about-heading">
+      <h2 id="about-heading">About MGWI</h2>
 
       <p>
         MGWI helps local residents participate in practical environmental
