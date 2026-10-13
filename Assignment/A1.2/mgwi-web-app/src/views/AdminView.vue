@@ -86,10 +86,12 @@ const paginatedUsers = computed(() => {
 })
 
 const userTotalPages = computed(() => {
-  return Math.ceil(filteredUsers.value.length / userPageSize)
+  return Math.max(1, Math.ceil(filteredUsers.value.length / userPageSize))
 })
 
 const sortUsers = (key) => {
+  userCurrentPage.value = 1
+
   if (userSortKey.value === key) {
     userSortOrder.value =
       userSortOrder.value === 'asc' ? 'desc' : 'asc'
@@ -97,6 +99,14 @@ const sortUsers = (key) => {
     userSortKey.value = key
     userSortOrder.value = 'asc'
   }
+}
+
+const getUserSortDirection = (key) => {
+  if (userSortKey.value !== key) {
+    return 'none'
+  }
+
+  return userSortOrder.value === 'asc' ? 'ascending' : 'descending'
 }
 
 const filteredRegistrations = computed(() => {
@@ -162,12 +172,14 @@ const paginatedRegistrations = computed(() => {
 })
 
 const registrationTotalPages = computed(() => {
-  return Math.ceil(
+  return Math.max(1, Math.ceil(
     filteredRegistrations.value.length / registrationPageSize
-  )
+  ))
 })
 
 const sortRegistrations = (key) => {
+  registrationCurrentPage.value = 1
+
   if (registrationSortKey.value === key) {
     registrationSortOrder.value =
       registrationSortOrder.value === 'asc' ? 'desc' : 'asc'
@@ -175,6 +187,16 @@ const sortRegistrations = (key) => {
     registrationSortKey.value = key
     registrationSortOrder.value = 'asc'
   }
+}
+
+const getRegistrationSortDirection = (key) => {
+  if (registrationSortKey.value !== key) {
+    return 'none'
+  }
+
+  return registrationSortOrder.value === 'asc'
+    ? 'ascending'
+    : 'descending'
 }
 
 const saveUsers = () => {
@@ -206,6 +228,10 @@ const deleteUser = (userId) => {
     )
 
     saveUsers()
+    userCurrentPage.value = Math.min(
+      userCurrentPage.value,
+      userTotalPages.value
+    )
     message.value = 'User deleted successfully.'
   }
 }
@@ -233,6 +259,10 @@ const deleteRegistration = (registrationId) => {
     )
 
     saveRegistrations()
+    registrationCurrentPage.value = Math.min(
+      registrationCurrentPage.value,
+      registrationTotalPages.value
+    )
     registrationMessage.value =
   'Registration deleted successfully.'
   }
@@ -242,59 +272,108 @@ const deleteRegistration = (registrationId) => {
 <template>
   <main id="main-content" class="admin-page" tabindex="-1">
     <section class="admin-panel">
-      <h2>Admin User Management</h2>
+      <h2 id="user-management-heading">Admin User Management</h2>
 
       <p>
         Manage registered MGWI user accounts and access roles.
       </p>
 
-      <p v-if="message" class="success-message">
+      <p
+        v-if="message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      >
         {{ message }}
       </p>
 
       <div v-if="users.length > 0" class="table-wrapper">
+        <label for="userSearch">Search all user columns</label>
         <input
-           v-model="userSearch"
-           type="text"
-           placeholder="Search users"
-         />
+          id="userSearch"
+          v-model="userSearch"
+          type="search"
+          placeholder="Search users"
+          @input="userCurrentPage = 1"
+        />
+        <p class="table-summary" role="status" aria-live="polite">
+          Showing {{ paginatedUsers.length }} of {{ filteredUsers.length }} matching users.
+        </p>
 
         <table>
+          <caption>
+            Registered MGWI users and their access roles
+          </caption>
           <thead>
             <tr>
-              <th @click="sortUsers('fullName')">Full Name</th>
-              <th @click="sortUsers('email')">Email</th>
-              <th @click="sortUsers('role')">Role</th>
-              <th>Action</th>
+              <th scope="col" :aria-sort="getUserSortDirection('fullName')">
+                <button
+                  type="button"
+                  class="sort-button"
+                  @click="sortUsers('fullName')"
+                >
+                  Full Name
+                </button>
+              </th>
+              <th scope="col" :aria-sort="getUserSortDirection('email')">
+                <button
+                  type="button"
+                  class="sort-button"
+                  @click="sortUsers('email')"
+                >
+                  Email
+                </button>
+              </th>
+              <th scope="col" :aria-sort="getUserSortDirection('role')">
+                <button
+                  type="button"
+                  class="sort-button"
+                  @click="sortUsers('role')"
+                >
+                  Role
+                </button>
+              </th>
+              <th scope="col">Action</th>
             </tr>
-            <tr>
-  <th>
-    <input
-      v-model="userNameSearch"
-      type="text"
-      placeholder="Search name"
-    />
-  </th>
-
-  <th>
-    <input
-      v-model="userEmailSearch"
-      type="text"
-      placeholder="Search email"
-    />
-  </th>
-
-  <th>
-    <input
-      v-model="userRoleSearch"
-      type="text"
-      placeholder="Search role"
-    />
-  </th>
-
-  <th></th>
-</tr>
-
+            <tr class="filter-row">
+              <td>
+                <label class="visually-hidden" for="userNameSearch">
+                  Search users by full name
+                </label>
+                <input
+                  id="userNameSearch"
+                  v-model="userNameSearch"
+                  type="search"
+                  placeholder="Search name"
+                  @input="userCurrentPage = 1"
+                />
+              </td>
+              <td>
+                <label class="visually-hidden" for="userEmailSearch">
+                  Search users by email
+                </label>
+                <input
+                  id="userEmailSearch"
+                  v-model="userEmailSearch"
+                  type="search"
+                  placeholder="Search email"
+                  @input="userCurrentPage = 1"
+                />
+              </td>
+              <td>
+                <label class="visually-hidden" for="userRoleSearch">
+                  Search users by role
+                </label>
+                <input
+                  id="userRoleSearch"
+                  v-model="userRoleSearch"
+                  type="search"
+                  placeholder="Search role"
+                  @input="userCurrentPage = 1"
+                />
+              </td>
+              <td><span class="visually-hidden">No filter</span></td>
+            </tr>
           </thead>
 
           <tbody>
@@ -309,6 +388,7 @@ const deleteRegistration = (registrationId) => {
                 <select
                   v-model="user.role"
                   :disabled="user.email === 'admin@mgwi.org'"
+                  :aria-label="`Role for ${user.fullName || user.fullname}`"
                   @change="updateRole"
                 >
                   <option value="user">User</option>
@@ -321,6 +401,7 @@ const deleteRegistration = (registrationId) => {
                   type="button"
                   class="delete-button"
                   :disabled="user.role === 'admin'"
+                  :aria-label="`Delete ${user.fullName || user.fullname}`"
                   @click="deleteUser(user.id)"
                 >
                   Delete
@@ -330,33 +411,34 @@ const deleteRegistration = (registrationId) => {
           </tbody>
         </table>
 
-<div class="pagination">
-  <button
-    @click="userCurrentPage--"
-    :disabled="userCurrentPage === 1"
-  >
-    Previous
-  </button>
+        <nav class="pagination" aria-label="User table pages">
+          <button
+            type="button"
+            @click="userCurrentPage--"
+            :disabled="userCurrentPage <= 1"
+          >
+            Previous
+          </button>
 
-  <span>
-    Page {{ userCurrentPage }} of {{ userTotalPages }}
-  </span>
+          <span aria-live="polite">
+            Page {{ userCurrentPage }} of {{ userTotalPages }}
+          </span>
 
-  <button
-    @click="userCurrentPage++"
-    :disabled="userCurrentPage === userTotalPages"
-  >
-    Next
-  </button>
-</div>
+          <button
+            type="button"
+            @click="userCurrentPage++"
+            :disabled="userCurrentPage >= userTotalPages"
+          >
+            Next
+          </button>
+        </nav>
+      </div>
 
-</div>
-
-<p v-else>
-  No registered users found.
-</p>
+      <p v-else role="status">
+        No registered users found.
+      </p>
       <div class="registration-management">
-  <h2>Event Registration Management</h2>
+  <h2 id="registration-management-heading">Event Registration Management</h2>
 
   <p>
     Review and manage registrations for MGWI environmental events.
@@ -364,6 +446,8 @@ const deleteRegistration = (registrationId) => {
   <p
   v-if="registrationMessage"
   class="success-message"
+  role="status"
+  aria-live="polite"
 >
   {{ registrationMessage }}
 </p>
@@ -372,65 +456,120 @@ const deleteRegistration = (registrationId) => {
   v-if="registrations.length > 0"
   class="table-wrapper"
 >
+  <label for="registrationSearch">Search all registration columns</label>
   <input
+    id="registrationSearch"
     v-model="registrationSearch"
-    type="text"
+    type="search"
     placeholder="Search registrations"
+    @input="registrationCurrentPage = 1"
   />
+  <p class="table-summary" role="status" aria-live="polite">
+    Showing {{ paginatedRegistrations.length }} of
+    {{ filteredRegistrations.length }} matching registrations.
+  </p>
 
   
     <table>
+      <caption>
+        MGWI environmental event registrations
+      </caption>
       <thead>
         <tr>
-         <th @click="sortRegistrations('fullName')">Participant</th>
-         <th @click="sortRegistrations('eventTitle')">Event</th>
-         <th @click="sortRegistrations('email')">Email</th>
-         <th @click="sortRegistrations('phone')">Phone</th>
-         <th @click="sortRegistrations('status')">Status</th>
-<th>Action</th>
+         <th scope="col" :aria-sort="getRegistrationSortDirection('fullName')">
+           <button type="button" class="sort-button" @click="sortRegistrations('fullName')">
+             Participant
+           </button>
+         </th>
+         <th scope="col" :aria-sort="getRegistrationSortDirection('eventTitle')">
+           <button type="button" class="sort-button" @click="sortRegistrations('eventTitle')">
+             Event
+           </button>
+         </th>
+         <th scope="col" :aria-sort="getRegistrationSortDirection('email')">
+           <button type="button" class="sort-button" @click="sortRegistrations('email')">
+             Email
+           </button>
+         </th>
+         <th scope="col" :aria-sort="getRegistrationSortDirection('phone')">
+           <button type="button" class="sort-button" @click="sortRegistrations('phone')">
+             Phone
+           </button>
+         </th>
+         <th scope="col" :aria-sort="getRegistrationSortDirection('status')">
+           <button type="button" class="sort-button" @click="sortRegistrations('status')">
+             Status
+           </button>
+         </th>
+         <th scope="col">Action</th>
         </tr>
-        <tr>
-  <th>
+        <tr class="filter-row">
+  <td>
+    <label class="visually-hidden" for="registrationNameSearch">
+      Search registrations by participant
+    </label>
     <input
+      id="registrationNameSearch"
       v-model="registrationNameSearch"
-      type="text"
+      type="search"
       placeholder="Search participant"
+      @input="registrationCurrentPage = 1"
     />
-  </th>
+  </td>
 
-  <th>
+  <td>
+    <label class="visually-hidden" for="registrationEventSearch">
+      Search registrations by event
+    </label>
     <input
+      id="registrationEventSearch"
       v-model="registrationEventSearch"
-      type="text"
+      type="search"
       placeholder="Search event"
+      @input="registrationCurrentPage = 1"
     />
-  </th>
+  </td>
 
-  <th>
+  <td>
+    <label class="visually-hidden" for="registrationEmailSearch">
+      Search registrations by email
+    </label>
     <input
+      id="registrationEmailSearch"
       v-model="registrationEmailSearch"
-      type="text"
+      type="search"
       placeholder="Search email"
+      @input="registrationCurrentPage = 1"
     />
-  </th>
+  </td>
 
-  <th>
+  <td>
+    <label class="visually-hidden" for="registrationPhoneSearch">
+      Search registrations by phone
+    </label>
     <input
+      id="registrationPhoneSearch"
       v-model="registrationPhoneSearch"
-      type="text"
+      type="search"
       placeholder="Search phone"
+      @input="registrationCurrentPage = 1"
     />
-  </th>
+  </td>
 
-  <th>
+  <td>
+    <label class="visually-hidden" for="registrationStatusSearch">
+      Search registrations by status
+    </label>
     <input
+      id="registrationStatusSearch"
       v-model="registrationStatusSearch"
-      type="text"
+      type="search"
       placeholder="Search status"
+      @input="registrationCurrentPage = 1"
     />
-  </th>
+  </td>
 
-  <th></th>
+  <td></td>
 </tr>
 
       </thead>
@@ -448,6 +587,7 @@ const deleteRegistration = (registrationId) => {
           <td>
             <select
               v-model="registration.status"
+              :aria-label="`Status for ${registration.fullName} at ${registration.eventTitle}`"
               @change="updateRegistrationStatus"
             >
               <option value="Pending">Pending</option>
@@ -460,6 +600,7 @@ const deleteRegistration = (registrationId) => {
             <button
               type="button"
               class="delete-button"
+              :aria-label="`Delete registration for ${registration.fullName}`"
               @click="deleteRegistration(registration.id)"
             >
               Delete
@@ -468,29 +609,31 @@ const deleteRegistration = (registrationId) => {
         </tr>
       </tbody>
     </table>
-    <div class="pagination">
+    <nav class="pagination" aria-label="Registration table pages">
   <button
+    type="button"
     @click="registrationCurrentPage--"
-    :disabled="registrationCurrentPage === 1"
+    :disabled="registrationCurrentPage <= 1"
   >
     Previous
   </button>
 
-  <span>
+  <span aria-live="polite">
     Page {{ registrationCurrentPage }} of {{ registrationTotalPages }}
   </span>
 
   <button
+    type="button"
     @click="registrationCurrentPage++"
-    :disabled="registrationCurrentPage === registrationTotalPages"
+    :disabled="registrationCurrentPage >= registrationTotalPages"
   >
     Next
   </button>
-</div>
+</nav>
 
   </div>
 
-  <p v-else>
+  <p v-else role="status">
     No event registrations found.
   </p>
 </div>
@@ -535,9 +678,35 @@ const deleteRegistration = (registrationId) => {
   overflow-x: auto;
 }
 
+.table-wrapper > label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.table-wrapper > input {
+  width: 100%;
+  max-width: 360px;
+  padding: 9px;
+  border: 1px solid #777777;
+  font: inherit;
+}
+
+.table-summary {
+  margin: 10px 0;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
+}
+
+caption {
+  padding: 12px 0;
+  color: #1d502b;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: left;
 }
 
 th,
@@ -550,6 +719,57 @@ td {
 th {
   background-color: #276738;
   color: white;
+}
+
+.sort-button {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  text-decoration-thickness: 3px;
+}
+
+.filter-row td {
+  background-color: #276738;
+}
+
+.filter-row input {
+  width: 100%;
+  min-width: 130px;
+  padding: 7px;
+  border: 1px solid #555555;
+  font: inherit;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pagination button {
+  padding: 7px 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 select {
