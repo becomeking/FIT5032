@@ -1,5 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { httpsCallable } from 'firebase/functions'
+import { functions } from '../firebase/init.js'
 
 const users = ref(
   JSON.parse(localStorage.getItem('users')) || []
@@ -31,6 +33,30 @@ const registrationEventSearch = ref('')
 const registrationEmailSearch = ref('')
 const registrationPhoneSearch = ref('')
 const registrationStatusSearch = ref('')
+const registrationSummary = ref(null)
+const summaryLoading = ref(false)
+const summaryError = ref('')
+
+const loadRegistrationSummary = async () => {
+  summaryLoading.value = true
+  summaryError.value = ''
+
+  try {
+    const getRegistrationSummary = httpsCallable(
+      functions,
+      'getRegistrationSummary'
+    )
+    const result = await getRegistrationSummary()
+    registrationSummary.value = result.data
+  } catch (error) {
+    summaryError.value =
+      'The server registration summary could not be loaded.'
+  } finally {
+    summaryLoading.value = false
+  }
+}
+
+onMounted(loadRegistrationSummary)
 
 const filteredUsers = computed(() => {
   const keyword = userSearch.value.toLowerCase()
@@ -387,6 +413,49 @@ const deleteRegistration = (registrationId) => {
 <template>
   <main id="main-content" class="admin-page" tabindex="-1">
     <section class="admin-panel">
+      <section class="summary-section" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Server Registration Summary</h2>
+
+        <p>
+          Registration totals calculated by a Firebase Cloud Function.
+        </p>
+
+        <button
+          type="button"
+          :disabled="summaryLoading"
+          @click="loadRegistrationSummary"
+        >
+          {{ summaryLoading ? 'Loading...' : 'Refresh summary' }}
+        </button>
+
+        <p
+          v-if="summaryError"
+          class="error-message"
+          role="alert"
+        >
+          {{ summaryError }}
+        </p>
+
+        <dl v-if="registrationSummary" class="summary-grid">
+          <div>
+            <dt>Total</dt>
+            <dd>{{ registrationSummary.total }}</dd>
+          </div>
+          <div>
+            <dt>Pending</dt>
+            <dd>{{ registrationSummary.pending }}</dd>
+          </div>
+          <div>
+            <dt>Confirmed</dt>
+            <dd>{{ registrationSummary.confirmed }}</dd>
+          </div>
+          <div>
+            <dt>Cancelled</dt>
+            <dd>{{ registrationSummary.cancelled }}</dd>
+          </div>
+        </dl>
+      </section>
+
       <h2 id="user-management-heading">Admin User Management</h2>
 
       <p>
@@ -811,6 +880,51 @@ const deleteRegistration = (registrationId) => {
   color: #276738;
 }
 
+.summary-section {
+  margin-bottom: 32px;
+  padding-bottom: 32px;
+  border-bottom: 2px solid #dddddd;
+}
+
+.summary-section button {
+  padding: 9px 12px;
+  border: 1px solid #276738;
+  background-color: white;
+  cursor: pointer;
+}
+
+.summary-section button:disabled {
+  cursor: not-allowed;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.summary-grid div {
+  padding: 16px;
+  border: 1px solid #cccccc;
+  text-align: center;
+}
+
+.summary-grid dt {
+  font-weight: bold;
+}
+
+.summary-grid dd {
+  margin: 8px 0 0;
+  font-size: 24px;
+  color: #276738;
+}
+
+.error-message {
+  color: #b00020;
+  font-weight: bold;
+}
+
 .success-message {
   padding: 12px;
   background-color: #e4f3e7;
@@ -978,6 +1092,10 @@ select {
 
   .admin-panel {
     padding: 20px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   th,
