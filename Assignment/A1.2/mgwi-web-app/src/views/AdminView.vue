@@ -10,6 +10,8 @@ const registrations = ref(
 )
 const message = ref('')
 const registrationMessage = ref('')
+const userExportMessage = ref('')
+const registrationExportMessage = ref('')
 const userSearch = ref('')
 const userSortKey = ref('fullName')
 const userSortOrder = ref('asc')
@@ -199,6 +201,119 @@ const getRegistrationSortDirection = (key) => {
     : 'descending'
 }
 
+const downloadFile = (content, fileName, fileType) => {
+  const file = new Blob([content], { type: fileType })
+  const fileUrl = URL.createObjectURL(file)
+  const downloadLink = document.createElement('a')
+
+  downloadLink.href = fileUrl
+  downloadLink.download = fileName
+  downloadLink.click()
+
+  URL.revokeObjectURL(fileUrl)
+}
+
+const escapeCsvValue = (value) => {
+  const text = String(value || '').replace(/"/g, '""')
+  return `"${text}"`
+}
+
+const createCsv = (rows, columns) => {
+  const headings = columns.map(column => escapeCsvValue(column.heading))
+  const dataRows = rows.map(row => {
+    return columns.map(column => escapeCsvValue(row[column.key]))
+  })
+
+  return [headings, ...dataRows]
+    .map(row => row.join(','))
+    .join('\n')
+}
+
+const currentDate = () => {
+  return new Date().toISOString().slice(0, 10)
+}
+
+const exportUsers = (format) => {
+  userExportMessage.value = ''
+
+  const exportData = filteredUsers.value.map(user => ({
+    fullName: user.fullName || user.fullname || '',
+    email: user.email || '',
+    role: user.role || ''
+  }))
+
+  if (exportData.length === 0) {
+    userExportMessage.value = 'There are no matching users to export.'
+    return
+  }
+
+  if (format === 'csv') {
+    const csv = createCsv(exportData, [
+      { heading: 'Full Name', key: 'fullName' },
+      { heading: 'Email', key: 'email' },
+      { heading: 'Role', key: 'role' }
+    ])
+
+    downloadFile(
+      `\uFEFF${csv}`,
+      `mgwi-users-${currentDate()}.csv`,
+      'text/csv;charset=utf-8'
+    )
+  } else {
+    downloadFile(
+      JSON.stringify(exportData, null, 2),
+      `mgwi-users-${currentDate()}.json`,
+      'application/json;charset=utf-8'
+    )
+  }
+
+  userExportMessage.value =
+    `${exportData.length} matching users exported as ${format.toUpperCase()}.`
+}
+
+const exportRegistrations = (format) => {
+  registrationExportMessage.value = ''
+
+  const exportData = filteredRegistrations.value.map(registration => ({
+    fullName: registration.fullName || '',
+    eventTitle: registration.eventTitle || '',
+    email: registration.email || '',
+    phone: registration.phone || '',
+    status: registration.status || ''
+  }))
+
+  if (exportData.length === 0) {
+    registrationExportMessage.value =
+      'There are no matching registrations to export.'
+    return
+  }
+
+  if (format === 'csv') {
+    const csv = createCsv(exportData, [
+      { heading: 'Participant', key: 'fullName' },
+      { heading: 'Event', key: 'eventTitle' },
+      { heading: 'Email', key: 'email' },
+      { heading: 'Phone', key: 'phone' },
+      { heading: 'Status', key: 'status' }
+    ])
+
+    downloadFile(
+      `\uFEFF${csv}`,
+      `mgwi-registrations-${currentDate()}.csv`,
+      'text/csv;charset=utf-8'
+    )
+  } else {
+    downloadFile(
+      JSON.stringify(exportData, null, 2),
+      `mgwi-registrations-${currentDate()}.json`,
+      'application/json;charset=utf-8'
+    )
+  }
+
+  registrationExportMessage.value =
+    `${exportData.length} matching registrations exported as ${format.toUpperCase()}.`
+}
+
 const saveUsers = () => {
   localStorage.setItem('users', JSON.stringify(users.value))
 }
@@ -298,6 +413,24 @@ const deleteRegistration = (registrationId) => {
         />
         <p class="table-summary" role="status" aria-live="polite">
           Showing {{ paginatedUsers.length }} of {{ filteredUsers.length }} matching users.
+        </p>
+
+        <div class="export-actions" aria-label="Export user data">
+          <button type="button" @click="exportUsers('csv')">
+            Export users as CSV
+          </button>
+          <button type="button" @click="exportUsers('json')">
+            Export users as JSON
+          </button>
+        </div>
+
+        <p
+          v-if="userExportMessage"
+          class="export-message"
+          role="status"
+          aria-live="polite"
+        >
+          {{ userExportMessage }}
         </p>
 
         <table>
@@ -467,6 +600,24 @@ const deleteRegistration = (registrationId) => {
   <p class="table-summary" role="status" aria-live="polite">
     Showing {{ paginatedRegistrations.length }} of
     {{ filteredRegistrations.length }} matching registrations.
+  </p>
+
+  <div class="export-actions" aria-label="Export registration data">
+    <button type="button" @click="exportRegistrations('csv')">
+      Export registrations as CSV
+    </button>
+    <button type="button" @click="exportRegistrations('json')">
+      Export registrations as JSON
+    </button>
+  </div>
+
+  <p
+    v-if="registrationExportMessage"
+    class="export-message"
+    role="status"
+    aria-live="polite"
+  >
+    {{ registrationExportMessage }}
   </p>
 
   
@@ -694,6 +845,32 @@ const deleteRegistration = (registrationId) => {
 
 .table-summary {
   margin: 10px 0;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.export-actions button {
+  padding: 9px 12px;
+  border: 1px solid #276738;
+  background-color: white;
+  color: #1d502b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.export-actions button:hover {
+  background-color: #e4f3e7;
+}
+
+.export-message {
+  margin: 10px 0;
+  color: #1d502b;
+  font-weight: bold;
 }
 
 table {
