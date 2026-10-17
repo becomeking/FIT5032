@@ -4,10 +4,19 @@ import events from '../data/events.js'
 import RegistrationForm from './RegistrationForm.vue'
 import EventRating from './EventRating.vue'
 import EventMap from './EventMap.vue'
+import EventComparison from './EventComparison.vue'
 
 const searchTerm = ref('')
 const selectedCategory = ref('All')
 const selectedDate = ref('All')
+const showFavouritesOnly = ref(false)
+
+const favouriteEventIds = ref(
+  JSON.parse(localStorage.getItem('favouriteEventIds')) || []
+)
+
+const comparisonEventIds = ref([])
+const comparisonMessage = ref('Select two events to compare.')
 
 const selectedEvent = ref(null)
 const showRegistration = ref(false)
@@ -37,9 +46,74 @@ const filteredEvents = computed(() => {
       selectedDate.value === 'All' ||
       event.date === selectedDate.value
 
-    return matchesSearch && matchesCategory && matchesDate
+    const matchesFavourite =
+      !showFavouritesOnly.value ||
+      favouriteEventIds.value.includes(event.id)
+
+    return matchesSearch && matchesCategory && matchesDate && matchesFavourite
   })
 })
+
+const comparisonEvents = computed(() => {
+  return events.filter(event => comparisonEventIds.value.includes(event.id))
+})
+
+const isFavourite = (eventId) => {
+  return favouriteEventIds.value.includes(eventId)
+}
+
+const toggleFavourite = (eventId) => {
+  if (isFavourite(eventId)) {
+    favouriteEventIds.value = favouriteEventIds.value.filter(
+      id => id !== eventId
+    )
+  } else {
+    favouriteEventIds.value.push(eventId)
+  }
+
+  localStorage.setItem(
+    'favouriteEventIds',
+    JSON.stringify(favouriteEventIds.value)
+  )
+}
+
+const isCompared = (eventId) => {
+  return comparisonEventIds.value.includes(eventId)
+}
+
+const toggleComparison = (eventId) => {
+  if (isCompared(eventId)) {
+    removeFromComparison(eventId)
+    return
+  }
+
+  if (comparisonEventIds.value.length >= 2) {
+    comparisonMessage.value =
+      'You can compare two events at a time. Remove one event first.'
+    return
+  }
+
+  comparisonEventIds.value.push(eventId)
+
+  comparisonMessage.value = comparisonEventIds.value.length === 2
+    ? 'Two events selected. Review the comparison below.'
+    : 'Select one more event to compare.'
+}
+
+const removeFromComparison = (eventId) => {
+  comparisonEventIds.value = comparisonEventIds.value.filter(
+    id => id !== eventId
+  )
+
+  comparisonMessage.value = comparisonEventIds.value.length === 0
+    ? 'Select two events to compare.'
+    : 'Select one more event to compare.'
+}
+
+const clearComparison = () => {
+  comparisonEventIds.value = []
+  comparisonMessage.value = 'Select two events to compare.'
+}
 
 const viewDetails = (event) => {
   selectedEvent.value = event
@@ -98,6 +172,21 @@ const openRegistration = () => {
       </select>
     </div>
 
+    <div class="event-actions">
+      <button
+        type="button"
+        :aria-pressed="showFavouritesOnly"
+        @click="showFavouritesOnly = !showFavouritesOnly"
+      >
+        {{ showFavouritesOnly ? 'Show All Events' : 'Show Favourites Only' }}
+      </button>
+
+      <p role="status" aria-live="polite">
+        {{ favouriteEventIds.length }} favourite
+        {{ favouriteEventIds.length === 1 ? 'event' : 'events' }} saved.
+      </p>
+    </div>
+
     <div
       v-if="filteredEvents.length > 0"
       class="event-grid"
@@ -115,12 +204,22 @@ const openRegistration = () => {
         <p><strong>Location:</strong> {{ event.location }}</p>
         <p><strong>Available Places:</strong> {{ event.availablePlaces }}</p>
 
-        <button
-          type="button"
-          @click="viewDetails(event)"
-        >
-          View Details
-        </button>
+        <div class="card-actions">
+          <button
+            type="button"
+            @click="viewDetails(event)"
+          >
+            View Details
+          </button>
+
+          <button
+            type="button"
+            :aria-pressed="isCompared(event.id)"
+            @click="toggleComparison(event.id)"
+          >
+            {{ isCompared(event.id) ? 'Remove Compare' : 'Compare' }}
+          </button>
+        </div>
       </article>
     </div>
 
@@ -129,8 +228,18 @@ const openRegistration = () => {
       class="no-results"
       role="status"
     >
-      No events found.
+      {{ showFavouritesOnly ? 'No favourite events found.' : 'No events found.' }}
     </p>
+
+    <p class="comparison-message" role="status" aria-live="polite">
+      {{ comparisonMessage }}
+    </p>
+
+    <EventComparison
+      :events="comparisonEvents"
+      @remove="removeFromComparison"
+      @clear="clearComparison"
+    />
 
     <section
       v-if="selectedEvent"
@@ -192,13 +301,28 @@ const openRegistration = () => {
       </ul>
       <EventRating :event-id="selectedEvent.id" />
 
-      <button
-        type="button"
-        class="register-button"
-        @click="openRegistration"
-      >
-        Register for Event
-      </button>
+      <div class="detail-actions">
+        <button
+          type="button"
+          class="register-button"
+          @click="openRegistration"
+        >
+          Register for Event
+        </button>
+
+        <button
+          type="button"
+          class="favourite-button"
+          :aria-pressed="isFavourite(selectedEvent.id)"
+          @click="toggleFavourite(selectedEvent.id)"
+        >
+          {{
+            isFavourite(selectedEvent.id)
+              ? 'Remove from Favourites'
+              : 'Save to Favourites'
+          }}
+        </button>
+      </div>
 
       <div
         v-if="showRegistration"
@@ -277,8 +401,14 @@ const openRegistration = () => {
   line-height: 1.5;
 }
 
-.event-card button {
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: auto;
+}
+
+.event-card button {
   padding: 10px 16px;
   background-color: white;
   border: 1px solid #333;
@@ -302,6 +432,32 @@ const openRegistration = () => {
   width: 100%;
   padding: 10px;
   font-size: 16px;
+}
+
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.event-actions button,
+.favourite-button {
+  padding: 10px 16px;
+  background-color: white;
+  border: 1px solid #276738;
+  color: #1d502b;
+  cursor: pointer;
+}
+
+.event-actions p {
+  margin: 0;
+}
+
+.comparison-message {
+  margin: 24px 0 12px;
+  font-weight: bold;
 }
 
 .visually-hidden {
@@ -346,11 +502,17 @@ const openRegistration = () => {
 }
 
 .register-button {
-  margin-top: 20px;
   padding: 10px 18px;
   background-color: white;
   border: 1px solid #333;
   cursor: pointer;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .registration-wrapper {
