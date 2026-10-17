@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import events from '../data/events.js'
 import RegistrationForm from './RegistrationForm.vue'
 import EventRating from './EventRating.vue'
+import EventMap from './EventMap.vue'
 
 const searchTerm = ref('')
 const selectedCategory = ref('All')
@@ -62,6 +63,8 @@ const openRegistration = () => {
     <p class="section-description">
       Discover local urban greening, tree-planting and biodiversity activities.
     </p>
+
+    <EventMap :events="events" />
 
     <div class="event-filters">
       <label class="visually-hidden" for="eventSearch">Search events</label>
