@@ -58,6 +58,32 @@ const comparisonEvents = computed(() => {
   return events.filter(event => comparisonEventIds.value.includes(event.id))
 })
 
+const recommendedEvents = computed(() => {
+  const favouriteEvents = events.filter(event =>
+    favouriteEventIds.value.includes(event.id)
+  )
+
+  if (favouriteEvents.length === 0) {
+    return []
+  }
+
+  const favouriteItems = favouriteEvents.flatMap(
+    event => event.whatToBring
+  )
+
+  return events
+    .filter(event => !favouriteEventIds.value.includes(event.id))
+    .map(event => ({
+      ...event,
+      matchCount: event.whatToBring.filter(item =>
+        favouriteItems.includes(item)
+      ).length
+    }))
+    .filter(event => event.matchCount > 0)
+    .sort((eventA, eventB) => eventB.matchCount - eventA.matchCount)
+    .slice(0, 3)
+})
+
 const isFavourite = (eventId) => {
   return favouriteEventIds.value.includes(eventId)
 }
@@ -186,6 +212,33 @@ const openRegistration = () => {
         {{ favouriteEventIds.length === 1 ? 'event' : 'events' }} saved.
       </p>
     </div>
+
+    <section
+      v-if="recommendedEvents.length > 0"
+      class="recommendations"
+      aria-labelledby="recommendations-heading"
+    >
+      <h3 id="recommendations-heading">Recommended for You</h3>
+      <p>
+        These activities are recommended from the interests in your saved
+        events.
+      </p>
+
+      <div class="recommendation-grid">
+        <article
+          v-for="event in recommendedEvents"
+          :key="event.id"
+          class="recommendation-card"
+        >
+          <h4>{{ event.title }}</h4>
+          <p><strong>Category:</strong> {{ event.category }}</p>
+          <p><strong>Location:</strong> {{ event.location }}</p>
+          <button type="button" @click="viewDetails(event)">
+            View Recommended Event
+          </button>
+        </article>
+      </div>
+    </section>
 
     <div
       v-if="filteredEvents.length > 0"
@@ -460,6 +513,42 @@ const openRegistration = () => {
   font-weight: bold;
 }
 
+.recommendations {
+  margin-bottom: 30px;
+  padding: 24px;
+  border: 1px solid #276738;
+  background-color: #f5f8f5;
+}
+
+.recommendations h3 {
+  margin-top: 0;
+  color: #1d502b;
+}
+
+.recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.recommendation-card {
+  padding: 18px;
+  border: 1px solid #cccccc;
+  background-color: white;
+}
+
+.recommendation-card h4 {
+  margin-top: 0;
+}
+
+.recommendation-card button {
+  padding: 9px 14px;
+  border: 1px solid #276738;
+  background-color: white;
+  color: #1d502b;
+  cursor: pointer;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -526,6 +615,10 @@ const openRegistration = () => {
 
 @media (max-width: 768px) {
   .event-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .recommendation-grid {
     grid-template-columns: 1fr;
   }
 
