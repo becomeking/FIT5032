@@ -4,6 +4,7 @@ import RegisterView from '../views/RegisterView.vue'
 import LoginView from '../views/LoginView.vue'
 import AdminView from '../views/AdminView.vue'
 import EmailView from '../views/EmailView.vue'
+import MyRegistrationsView from '../views/MyRegistrationsView.vue'
 import { currentUser } from '../data/auth.js'
 
 const routes = [
@@ -34,6 +35,15 @@ const routes = [
     meta: {
       requiresAuth: true,
       role: 'admin'
+    }
+  },
+  {
+    path: '/my-registrations',
+    name: 'my-registrations',
+    component: MyRegistrationsView,
+    meta: {
+      requiresAuth: true,
+      role: 'user'
     }
   }
 ]

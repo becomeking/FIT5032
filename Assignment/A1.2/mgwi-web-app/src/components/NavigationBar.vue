@@ -91,6 +91,15 @@ const logout = () => {
 
 <template v-else>
   <router-link
+    v-if="currentUser.role === 'user'"
+    to="/my-registrations"
+    class="nav-link"
+    @click="closeMenu"
+  >
+    My Registrations
+  </router-link>
+
+  <router-link
   v-if="currentUser.role === 'admin'"
   to="/admin"
   class="nav-link"

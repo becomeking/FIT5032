@@ -1,7 +1,8 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { collection, addDoc } from 'firebase/firestore'
-import { db } from '../firebase/init.js'
+import { auth, db } from '../firebase/init.js'
+import { currentUser } from '../data/auth.js'
 const props = defineProps({
   event: {
     type: Object,
@@ -10,8 +11,8 @@ const props = defineProps({
 })
 
 const form = reactive({
-  fullName: '',
-  email: '',
+  fullName: currentUser.value ? currentUser.value.fullName : '',
+  email: currentUser.value ? currentUser.value.email : '',
   phone: ''
   
 })
@@ -24,6 +25,7 @@ const errors = reactive({
 })
 
 const successMessage = ref('')
+const submitError = ref('')
 
 const validateForm = () => {
   let isValid = true
@@ -32,6 +34,7 @@ const validateForm = () => {
   errors.email = ''
   errors.phone = ''
   successMessage.value = ''
+  submitError.value = ''
 
   // Full Name validation
   if (!form.fullName.trim()) {
@@ -106,22 +109,40 @@ const submitForm = async () => {
   fullName: form.fullName.trim(),
   email: email,
   phone: form.phone.trim(),
-  status: 'Pending'
+  status: 'Pending',
+  userId: auth.currentUser ? auth.currentUser.uid : null
 }
 
-registrations.push(newRegistration)
+  registrations.push(newRegistration)
 
   localStorage.setItem(
     'eventRegistrations',
     JSON.stringify(registrations)
   )
-  await addDoc(collection(db, 'registrations'), newRegistration)
 
   successMessage.value =
     `Registration for ${props.event.title} was successful!`
 
-  form.fullName = ''
-  form.email = ''
+  try {
+    const documentReference = await addDoc(
+      collection(db, 'registrations'),
+      newRegistration
+    )
+
+    newRegistration.firestoreId = documentReference.id
+
+    localStorage.setItem(
+      'eventRegistrations',
+      JSON.stringify(registrations)
+    )
+  } catch (error) {
+    console.log(error.code)
+    submitError.value =
+      'The registration was saved here, but cloud sync was unavailable.'
+  }
+
+  form.fullName = currentUser.value ? currentUser.value.fullName : ''
+  form.email = currentUser.value ? currentUser.value.email : ''
   form.phone = ''
 }
 </script>
@@ -169,6 +190,7 @@ registrations.push(newRegistration)
             type="text"
             maxlength="100"
             placeholder="Enter your email"
+            :readonly="Boolean(currentUser)"
             :aria-invalid="Boolean(errors.email)"
             :aria-describedby="errors.email ? 'registrationEmailError' : undefined"
           />
@@ -206,6 +228,10 @@ registrations.push(newRegistration)
           </p>
         </div>
 
+
+        <p v-if="submitError" class="error-message" role="alert">
+          {{ submitError }}
+        </p>
 
         <button type="submit">
           Confirm Registration
